@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/lib/contact'
+import { INQUIRE_PATH } from '@/lib/contact'
 import { shareCard } from '@/lib/seo'
 
 const DESCRIPTION =
@@ -22,9 +22,9 @@ export default function PrivacyPage() {
         <div>
           <h2 className="mb-2 font-semibold text-ink">Information I Collect</h2>
           <p>
-            There is no sign-in and no customer database on this website. Contact is by email
-            only. If you email {CONTACT_EMAIL}, that message and your email address sit in the
-            email inbox, as any email would, and are used only to reply to you and to discuss the
+            There is no sign-in and no customer database on this website. If you send a message
+            through the contact form, that message and your email address arrive in my email
+            inbox, as any email would, and are used only to reply to you and to discuss the
             work. Messages are never sold or passed to anyone else.
           </p>
           <p className="mt-3">
@@ -68,16 +68,16 @@ export default function PrivacyPage() {
           <h2 className="mb-2 font-semibold text-ink">Your Rights</h2>
           <p>
             You may ask what information is held about you and request its correction or deletion
-            by emailing the address below.
+            by sending a message through the contact form linked below.
           </p>
         </div>
 
         <div>
           <h2 className="mb-2 font-semibold text-ink">Contact</h2>
           <p>
-            Questions about this Privacy Policy — contact Thomas Klein at{' '}
-            <a href={CONTACT_MAILTO} className="underline underline-offset-2 hover:text-ink">
-              {CONTACT_EMAIL}
+            Questions about this Privacy Policy —{' '}
+            <a href={INQUIRE_PATH} className="underline underline-offset-2 hover:text-ink">
+              send Thomas Klein a message
             </a>
             .
           </p>

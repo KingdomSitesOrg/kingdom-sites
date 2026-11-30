@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Fragment, type CSSProperties } from 'react'
 import InquiryForm from '@/components/InquiryForm'
-import { CONTACT_EMAIL, CONTACT_MAILTO, INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
+import { INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
 import { REQUEST_CTA, REQUEST_PATH } from '@/lib/request'
 import LatinPartner from '@/components/cinematic/LatinPartner'
 import { PHOTOS, PROJECTS, SHOTS, type Shot } from '@/lib/work'
@@ -317,7 +317,6 @@ export default function MuralHome({ concept = false }: { concept?: boolean }) {
           <footer className="mu-foot">
             <span>© 2026 Kingdom Sites · Rochester, Minnesota</span>
             <span className="mu-foot-links">
-              <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
               <Link href="/ai-tooling">AI consultation</Link>
               <Link href="/prayer">Prayer</Link>
               <Link href={INQUIRE_PATH}>{INQUIRE_CTA}</Link>

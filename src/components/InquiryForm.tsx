@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CONTACT_EMAIL, INQUIRE_API } from '@/lib/contact'
+import { INQUIRE_API } from '@/lib/contact'
 
 /**
  * Enquiry form — name, email, optional message.
- * Posts to /api/inquiry. On failure, falls back to mailto.
+ * Posts to /api/inquiry. On failure, asks the visitor to try again; what they wrote stays in the form.
  */
 
 type Fields = {
@@ -42,10 +42,6 @@ export default function InquiryForm() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => setFields((f) => ({ ...f, [key]: e.target.value }))
 
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    fields.name.trim() ? `Enquiry from ${fields.name.trim()}` : 'Kingdom Sites enquiry',
-  )}&body=${encodeURIComponent(fields.message.trim() || '(no message)')}`
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (status === 'sending') return
@@ -79,7 +75,7 @@ export default function InquiryForm() {
         (error.name === 'TimeoutError' || error.name === 'AbortError')
       setError(
         timedOut
-          ? 'That took too long. Try again, or send it by email instead.'
+          ? 'That took too long. Try again in a moment.'
           : 'Could not reach the server. Your connection may have dropped.',
       )
       setStatus('error')
@@ -107,13 +103,6 @@ export default function InquiryForm() {
         <p className="mt-3 text-[15px] leading-relaxed text-body">
           Your note is in my inbox. I read each one and reply within a day about whether working
           together is a fit.
-        </p>
-        <p className="mt-4 text-[15px] leading-relaxed text-body">
-          Prefer email? Reach me at{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link-accent">
-            {CONTACT_EMAIL}
-          </a>
-          .
         </p>
       </div>
     )
@@ -199,11 +188,8 @@ export default function InquiryForm() {
           <div className="rounded-2xl border border-warm/40 bg-warm/[0.06] p-5" role="alert">
             <p className="text-sm font-semibold text-ink">{error}</p>
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Nothing is lost — send it straight to me instead and I will pick it up the same way.
+              Nothing is lost — what you wrote is still in the form. Try sending it again in a moment.
             </p>
-            <a href={mailtoHref} className="btn-ghost mt-4">
-              Send it by email instead
-            </a>
           </div>
         )}
 

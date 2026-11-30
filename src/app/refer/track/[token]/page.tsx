@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { INQUIRE_PATH } from '@/lib/contact'
 import { shareLink } from '@/lib/referrals'
 import { readReferrals } from '@/lib/refer/store'
 import { shortDate, trackerFor, type TrackerEntry, type TrackerStep } from '@/lib/refer/tracker'
@@ -48,11 +48,11 @@ export default async function TrackerPage({ params }: { params: Promise<{ token:
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-16 sm:px-8 sm:py-24">
         <h1 className="cn-display cn-h3 text-balance">This link does not open a tracker</h1>
         <p className="max-w-prose text-pretty text-body">
-          It may have been replaced with a new one. Write to{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link-accent">
-            {CONTACT_EMAIL}
+          It may have been replaced with a new one.{' '}
+          <a href={INQUIRE_PATH} className="link-accent">
+            Send me a message
           </a>{' '}
-          from the address you signed up with, and I will send you yours.
+          with the email you signed up with, and I will send you yours.
         </p>
       </div>
     )

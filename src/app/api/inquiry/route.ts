@@ -13,7 +13,7 @@ import { deliverEnquiry, looksLikeEmail } from '@/lib/enquiry'
  * optional lines — what they teach and when suits them — so its email says
  * what it is.
  *
- * Needs RESEND_API_KEY. If delivery fails, the form falls back to mailto.
+ * Needs RESEND_API_KEY. If delivery fails, the form asks the visitor to try again.
  */
 
 export const runtime = 'nodejs'
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
     if (overLimit(ip)) {
       return NextResponse.json(
-        { ok: false, error: 'Too many enquiries from here just now. Please email me instead.' },
+        { ok: false, error: 'Too many enquiries from here just now. Please try again in a little while.' },
         { status: 429 },
       )
     }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
-import { CONTACT_EMAIL, CONTACT_MAILTO, INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
+import { INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
 import { play, setSound, soundOn, watchSound } from '../_lib/sound'
 
 /* The header's menu on a phone or tablet, where there is no room for the
@@ -104,7 +104,6 @@ export default function Drawer() {
           {INQUIRE_CTA} <span aria-hidden="true">→</span>
         </Link>
         <p className="mu-drawer-small">
-          <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
           {SMALL_LINKS.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.label}

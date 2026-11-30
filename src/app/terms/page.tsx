@@ -143,11 +143,8 @@ export default function TermsPage() {
           <h2 className="mb-3 text-base font-semibold text-ink">Contact</h2>
           <p>
             Please reach out if you have any questions:{' '}
-            <a
-              href="mailto:thomas@kingdom-sites.com"
-              className="underline underline-offset-2 hover:text-ink"
-            >
-              thomas@kingdom-sites.com
+            <a href="/get-started" className="underline underline-offset-2 hover:text-ink">
+              send a message
             </a>
           </p>
         </div>

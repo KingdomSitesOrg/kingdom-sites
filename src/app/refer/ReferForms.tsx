@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { INQUIRE_PATH } from '@/lib/contact'
 import { REFER_API, shareLink, trackerLink } from '@/lib/referrals'
 import CopyRow from './CopyRow'
 
@@ -192,11 +192,11 @@ function GetYourLink({ you, setYou, link, onLink, openedAt }: Shared & { link: L
             </div>
           ) : (
             <p className="text-sm text-muted">
-              Your private tracker was shown when you first got your link. Lost it? Write to{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link-accent">
-                {CONTACT_EMAIL}
+              Your private tracker was shown when you first got your link. Lost it?{' '}
+              <a href={INQUIRE_PATH} className="link-accent">
+                Send me a message
               </a>{' '}
-              and I will send it to you.
+              with the email you signed up with, and I will send it to you.
             </p>
           )}
         </div>

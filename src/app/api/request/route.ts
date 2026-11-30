@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       request.headers.get('x-real-ip') ||
       'unknown'
 
-    if (overLimit(ip)) return bad('Too many requests from here just now. Please email me instead.', 429)
+    if (overLimit(ip)) return bad('Too many requests from here just now. Please try again in a little while.', 429)
 
     const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null
     if (!raw) return bad('Could not read that.')

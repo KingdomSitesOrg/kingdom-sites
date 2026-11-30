@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CONTACT_EMAIL, CONTACT_MAILTO, INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
+import { INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
 import SiteSearch from '@/components/search/SiteSearch'
 import './menu.css'
 
@@ -166,7 +166,6 @@ export default function CinematicHeader() {
               {INQUIRE_CTA} <span aria-hidden="true">→</span>
             </Link>
             <p className="cn-menu-small">
-              <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>
               {SMALL_LINKS.map((l) => (
                 <Link key={l.href} href={l.href}>
                   {l.label}

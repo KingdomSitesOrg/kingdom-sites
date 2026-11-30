@@ -5,7 +5,6 @@ import { CheckCircleIcon } from "@phosphor-icons/react";
 
 
 import { buttonClass } from "../_ui/button";
-import { CONTACT_EMAIL } from "../_ui/contact";
 import {
   Field,
   FieldGroup,
@@ -92,26 +91,12 @@ export function BookCallForm() {
         (caught.name === "TimeoutError" || caught.name === "AbortError");
       setError(
         timedOut
-          ? "That took too long. Try again, or email me instead."
+          ? "That took too long. Try again in a moment."
           : "Could not reach the server. Your connection may have dropped.",
       );
       setStatus("error");
     }
   }
-
-  const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    fields.name.trim()
-      ? `Call request from ${fields.name.trim()}`
-      : "Farzana call request",
-  )}&body=${encodeURIComponent(
-    [
-      fields.teaches && `I teach: ${fields.teaches}`,
-      fields.times && `When suits me: ${fields.times}`,
-      fields.message,
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
-  )}`;
 
   if (status === "sent") {
     const first = fields.name.trim().split(/\s+/)[0] || "thanks";
@@ -124,16 +109,6 @@ export function BookCallForm() {
         <p className="text-muted">
           Your request is in my inbox. I’ll reply within a day with a time
           that works.
-        </p>
-        <p className="text-sm text-muted">
-          Prefer email? Write to{" "}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-primary underline-offset-4 hover:underline focus-visible:underline"
-          >
-            {CONTACT_EMAIL}
-          </a>
-          .
         </p>
       </div>
     );
@@ -227,13 +202,7 @@ export function BookCallForm() {
 
       {status === "error" ? (
         <p className="text-sm text-destructive">
-          {error}{" "}
-          <a
-            href={mailto}
-            className="font-medium underline-offset-4 hover:underline focus-visible:underline"
-          >
-            Email {CONTACT_EMAIL}
-          </a>
+          {error} Nothing is lost; try again in a moment.
         </p>
       ) : null}
 

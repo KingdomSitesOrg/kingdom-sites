@@ -44,7 +44,6 @@ export const ORGANIZATION_LD = {
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  email: 'thomas@kingdom-sites.com',
   image: `${SITE_URL}${SITE_OG_IMAGE.url}`,
   /* City and state only: the base is Rochester, Minnesota (T-376); there is no
      public street address. */

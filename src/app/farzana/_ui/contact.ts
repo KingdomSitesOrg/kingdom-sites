@@ -1,5 +1,3 @@
-import { CONTACT_EMAIL } from '@/lib/contact'
-
 /**
  * Where a Farzana visitor goes to book a call, and who they reach.
  *
@@ -9,8 +7,6 @@ import { CONTACT_EMAIL } from '@/lib/contact'
  * replaces the form later (THO-200); every button points at BOOK_PATH, so
  * nothing else changes when it does.
  */
-export { CONTACT_EMAIL }
-
 export const BOOK_PATH = '/farzana/book'
 
 /** Where the film sits, near the end of the page. */

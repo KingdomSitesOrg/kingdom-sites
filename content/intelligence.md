@@ -98,5 +98,5 @@ Ministries, missionaries raising support and churches get their website built fo
 
 ## Getting in touch
 
-- The "Start a conversation" form at /get-started, or email thomas@kingdom-sites.com. Every enquiry goes to Thomas and gets a personal reply.
+- The "Start a conversation" form at /get-started. Every enquiry goes to Thomas and gets a personal reply.
 - The Portfolio page (/portfolio) shows the work in more detail.
