@@ -7,5 +7,3 @@ export type Answer = (typeof ANSWERS)[number];
 export function validAnswer(a: unknown): a is Answer {
   return typeof a === "string" && (ANSWERS as readonly string[]).includes(a);
 }
-
-export const CONTACT_EMAIL = "thomas@kingdom-sites.com";

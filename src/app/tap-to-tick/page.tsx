@@ -613,7 +613,7 @@ export default function TapToTick() {
           <span>
             <Link href="/tap-to-tick/privacy">Privacy Policy</Link>
             {' · '}
-            <a href="mailto:thomas@kingdom-sites.com">Support</a>
+            <Link href="/get-started">Support</Link>
             {' · '}
             <Link href="/portfolio">Built by Kingdom Sites</Link>
           </span>

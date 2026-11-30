@@ -90,7 +90,7 @@ export default function TapToTickPrivacy() {
 
       <h2>Contact</h2>
       <p>
-        Questions about this policy: <a href="mailto:thomas@kingdom-sites.com">thomas@kingdom-sites.com</a>
+        Questions about this policy: <Link href="/get-started">send a message</Link>
       </p>
 
       <div className="doc-footer">

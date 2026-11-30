@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CONTACT_EMAIL, CONTACT_MAILTO, INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
+import { INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
 import MuralHeader from '@/app/concepts/mural/_components/Header'
 import { MURAL_FONTS } from '@/app/concepts/mural/_lib/fonts'
 import { sans } from './fonts'
@@ -63,7 +63,6 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <div className="flex flex-col gap-4 border-t border-[var(--line)] pt-7 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Kingdom Sites · Rochester, Minnesota</p>
           <p className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href={CONTACT_MAILTO} className="hover:text-[var(--fg)]">{CONTACT_EMAIL}</a>
             <Link href={INQUIRE_PATH} className="hover:text-[var(--fg)]">{INQUIRE_CTA}</Link>
           </p>
         </div>

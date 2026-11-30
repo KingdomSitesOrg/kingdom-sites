@@ -105,7 +105,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         type: 'p',
-        text: 'If that sounds useful, email thomas@kingdom-sites.com — no obligation, just an honest conversation about what you need.',
+        text: 'If that sounds useful, send a message through the form at /get-started — no obligation, just an honest conversation about what you need.',
       },
     ],
   },

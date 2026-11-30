@@ -1,6 +1,5 @@
 import AppAnimation from "./_components/AppAnimation";
 import BuyQuestion from "./_components/BuyQuestion";
-import { CONTACT_EMAIL } from "./_lib/config";
 
 type Tone = "teal" | "blue" | "amber" | "indigo";
 
@@ -303,10 +302,10 @@ export default function Page() {
             <p className="mt-6 text-base">
               Questions or ideas?{" "}
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href="/get-started"
                 className="font-medium text-[var(--blue)] underline underline-offset-4"
               >
-                Email me
+                Send me a message
               </a>
               .
             </p>

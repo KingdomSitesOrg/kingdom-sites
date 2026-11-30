@@ -582,10 +582,10 @@ function useCalm() {
   )
 }
 
-/* Site pages, the email address and the products' own sites become links. */
+/* Site pages and the products' own sites become links. */
 const PAGES = '(?:get-started|portfolio(?:\\/(?:farzana-classroom|kcupg|delta))?|ai-tooling|about|mission|refer|latin-game|tap-to-tick|ruta|prayer|ministry|sign)'
 const LINKABLE = new RegExp(
-  `(\\/${PAGES}\\b|thomas@kingdom-sites\\.com|\\b(?:farzana\\.app|kcupgs\\.com|getruta\\.com|deltadevelopmentproject\\.com)\\b)`,
+  `(\\/${PAGES}\\b|\\b(?:farzana\\.app|kcupgs\\.com|getruta\\.com|deltadevelopmentproject\\.com)\\b)`,
   'g',
 )
 

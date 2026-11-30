@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CONTACT_EMAIL } from '@/lib/contact'
 import {
   FEEDBACK_API,
   RATING_MAX,
@@ -14,7 +13,7 @@ import {
 /**
  * "How well did I do?" — five 1-10 sliders, what went well, what could be
  * better, an optional reference, and whether it may be shared.
- * Posts to /api/feedback. On failure, falls back to mailto.
+ * Posts to /api/feedback. On failure, asks the visitor to try again; what they wrote stays in the form.
  */
 
 type Fields = {
@@ -63,21 +62,6 @@ export default function FeedbackForm() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => setFields((f) => ({ ...f, [key]: e.target.value }))
 
-  const mailtoBody = [
-    ...RATING_QUESTIONS.map((q) => `${q.label}: ${ratings[q.id] ?? '-'}/10`),
-    '',
-    `What you did well:\n${fields.didWell.trim() || '-'}`,
-    '',
-    `What you could do better:\n${fields.doBetter.trim() || '-'}`,
-    '',
-    `Recommendation:\n${fields.reference.trim() || '-'}`,
-    '',
-    shareable ? 'You may share this feedback.' : 'Please keep this private.',
-  ].join('\n')
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    `Feedback${fields.name.trim() ? ` from ${fields.name.trim()}` : ''}`,
-  )}&body=${encodeURIComponent(mailtoBody)}`
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (status === 'sending') return
@@ -122,7 +106,7 @@ export default function FeedbackForm() {
         (error.name === 'TimeoutError' || error.name === 'AbortError')
       setError(
         timedOut
-          ? 'That took too long. Try again, or send it by email instead.'
+          ? 'That took too long. Try again in a moment.'
           : 'Could not reach the server. Your connection may have dropped.',
       )
       setStatus('error')
@@ -304,9 +288,9 @@ export default function FeedbackForm() {
         {status === 'error' && (
           <div className="rounded-2xl border border-warm/40 bg-warm/[0.06] p-5" role="alert">
             <p className="text-sm font-semibold text-ink">{error}</p>
-            <a href={mailtoHref} className="btn-ghost mt-4">
-              Email it instead
-            </a>
+            <p className="mt-2 text-sm leading-relaxed text-body">
+              Nothing is lost — what you wrote is still in the form. Try sending it again in a moment.
+            </p>
           </div>
         )}
       </form>

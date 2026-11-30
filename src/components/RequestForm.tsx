@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CONTACT_EMAIL } from '@/lib/contact'
 import {
   REQUEST_API,
   REQUEST_DECIDER,
@@ -110,21 +109,6 @@ export default function RequestForm() {
   const toggleNeed = (choice: string, checked: boolean) =>
     setFields((f) => ({ ...f, needs: checked ? [...f.needs, choice] : f.needs.filter((n) => n !== choice) }))
 
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    fields.name.trim() ? `Project request from ${fields.name.trim()}` : 'Kingdom Sites project request',
-  )}&body=${encodeURIComponent(
-    [
-      fields.business && `Business: ${fields.business}`,
-      fields.needs.length > 0 && `Needs: ${fields.needs.join(', ')}`,
-      fields.budget && `Budget: ${fields.budget}`,
-      fields.start && `Start: ${fields.start}`,
-      '',
-      fields.message.trim() || '(no message)',
-    ]
-      .filter((l) => l !== false && l !== '')
-      .join('\n'),
-  )}`
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (status === 'sending') return
@@ -156,7 +140,7 @@ export default function RequestForm() {
       const timedOut = err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError')
       setError(
         timedOut
-          ? 'That took too long. Try again, or send it by email instead.'
+          ? 'That took too long. Try again in a moment.'
           : 'Could not reach the server. Your connection may have dropped.',
       )
       setStatus('error')
@@ -176,13 +160,6 @@ export default function RequestForm() {
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-body">
           Your request is in my inbox. I read every one myself and will reply within a day with next steps.
-        </p>
-        <p className="mt-4 text-[15px] leading-relaxed text-body">
-          Anything to add? Write to me at{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="link-accent">
-            {CONTACT_EMAIL}
-          </a>
-          .
         </p>
       </div>
     )
@@ -293,11 +270,8 @@ export default function RequestForm() {
           <div className="rounded-2xl border border-warm/40 bg-warm/[0.06] p-5" role="alert">
             <p className="text-sm font-semibold text-ink">{error}</p>
             <p className="mt-2 text-sm leading-relaxed text-body">
-              Nothing is lost. If it keeps failing, send it straight to me instead.
+              Nothing is lost — what you wrote is still in the form. Try sending it again in a moment.
             </p>
-            <a href={mailtoHref} className="btn-ghost mt-4">
-              Send it by email instead
-            </a>
           </div>
         )}
 

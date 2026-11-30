@@ -6,8 +6,8 @@
  * Thomas handles product work and replies to every enquiry.
  */
 
+/** Where form enquiries land (server side only; never shown on a page). */
 export const CONTACT_EMAIL = 'thomas@kingdom-sites.com'
-export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`
 
 /**
  * Default inbox targets for form delivery (Resend `to`).
@@ -30,8 +30,6 @@ export type TeamMember = {
   id: 'thomas'
   name: string
   role: string
-  email: string
-  mailto: string
   /** Public path under /public, e.g. /Photos/about.jpg — null until photo is added. */
   photoSrc: string | null
   photoAlt: string
@@ -43,8 +41,6 @@ export const TEAM: TeamMember[] = [
     id: 'thomas',
     name: 'Thomas Klein',
     role: 'Engineering — design, build, ship, maintain',
-    email: CONTACT_EMAIL,
-    mailto: CONTACT_MAILTO,
     photoSrc: '/Photos/about.jpg',
     photoAlt: 'Thomas and Monisha',
     blurb:

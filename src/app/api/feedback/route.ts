@@ -78,7 +78,7 @@ export async function POST(request: Request) {
 
     if (overLimit(ip)) {
       return NextResponse.json(
-        { ok: false, error: 'Too many responses from here just now. Please email me instead.' },
+        { ok: false, error: 'Too many responses from here just now. Please try again in a little while.' },
         { status: 429 },
       )
     }
