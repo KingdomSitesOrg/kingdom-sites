@@ -1,0 +1,622 @@
+/* The Dusk concept. Every rule sits under .dk so nothing reaches the live site. */
+
+.dk {
+  --night: #0b1020;
+  --night-2: #121a31;
+  --night-3: #1a2442;
+  --lantern: #f39a4b;
+  --lantern-deep: #e07a2c;
+  --rose: #e07a98;
+  --dusk: #6f9be0;
+  --paper: #f5ede2;
+  --text: #e9e3da;
+  --muted: #a7adc2;
+  --line: rgba(233, 227, 218, 0.1);
+
+  min-height: 100vh;
+  background: var(--night);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dk a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dk-wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .dk-wrap {
+    padding: 0 2rem;
+  }
+}
+
+/* Header */
+
+.dk-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.9rem 1.25rem;
+  background: rgba(11, 16, 32, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .dk-nav {
+    padding: 0.9rem 2rem;
+  }
+}
+
+.dk-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.dk-by {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.dk-links {
+  display: none;
+  gap: 1.75rem;
+  margin-left: auto;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.dk-links a:hover {
+  color: var(--text);
+}
+
+@media (min-width: 768px) {
+  .dk-links {
+    display: flex;
+  }
+}
+
+.dk-nav .dk-btn-small {
+  margin-left: auto;
+}
+
+@media (min-width: 768px) {
+  .dk-nav .dk-btn-small {
+    margin-left: 0;
+  }
+}
+
+/* The four-tile mark, kept from the mural. */
+.dk-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 0.5rem);
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.dk-mark i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 1.5px;
+}
+
+.dk-mark i:nth-child(1) {
+  background: var(--lantern);
+}
+.dk-mark i:nth-child(2) {
+  background: var(--paper);
+}
+.dk-mark i:nth-child(3) {
+  background: var(--rose);
+}
+.dk-mark i:nth-child(4) {
+  background: var(--dusk);
+}
+
+/* Buttons */
+
+.dk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--lantern), var(--lantern-deep));
+  color: #1b1209 !important;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -10px rgba(243, 154, 75, 0.7);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dk-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px -10px rgba(243, 154, 75, 0.85);
+}
+
+.dk-btn-small {
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
+}
+
+.dk-btn-quiet {
+  background: transparent;
+  color: var(--paper) !important;
+  border: 1px solid rgba(245, 237, 226, 0.35);
+  box-shadow: none;
+}
+
+.dk-btn-quiet:hover {
+  border-color: var(--paper);
+  box-shadow: none;
+}
+
+.dk-textlink {
+  color: var(--text);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(233, 227, 218, 0.35);
+  padding-bottom: 2px;
+}
+
+.dk-textlink:hover {
+  border-color: var(--lantern);
+}
+
+/* Hero */
+
+.dk-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 0 5rem;
+  background: radial-gradient(120% 80% at 50% 0%, var(--night-3) 0%, var(--night) 70%);
+}
+
+@media (min-width: 1024px) {
+  .dk-hero {
+    padding: 6rem 0 7rem;
+  }
+}
+
+/* Soft lantern and blossom light, the warmth the mural did not have. */
+.dk-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.dk-glow-rose {
+  width: 38rem;
+  height: 30rem;
+  top: -14rem;
+  right: -8rem;
+  background: rgba(224, 122, 152, 0.28);
+}
+
+.dk-glow-lantern {
+  width: 30rem;
+  height: 24rem;
+  bottom: -12rem;
+  left: -10rem;
+  background: rgba(243, 154, 75, 0.2);
+}
+
+.dk-hero-grid {
+  position: relative;
+  display: grid;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .dk-hero-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 4rem;
+  }
+}
+
+.dk-hero-copy {
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .dk-hero-copy {
+    text-align: left;
+  }
+}
+
+.dk-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.dk h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.3rem, 6vw, 4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.dk h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--lantern), var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dk-lede {
+  margin: 1.5rem auto 0;
+  max-width: 34rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+@media (min-width: 1024px) {
+  .dk-lede {
+    margin-left: 0;
+  }
+}
+
+.dk-actions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .dk-actions {
+    justify-content: flex-start;
+  }
+}
+
+.dk-phones {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding-bottom: 1.5rem;
+}
+
+.dk-phone {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.dk-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dk-phone-mid {
+  z-index: 2;
+  width: 40%;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.75), 0 0 60px -10px rgba(243, 154, 75, 0.35);
+}
+
+.dk-phone-side {
+  width: 31%;
+  transform: translateY(1.25rem);
+  opacity: 0.92;
+}
+
+.dk-phone-side:first-child {
+  margin-right: -1.1rem;
+}
+
+.dk-phone-side:last-child {
+  margin-left: -1.1rem;
+}
+
+/* The tile seam between sections. */
+.dk-seam {
+  height: 10px;
+  background-image:
+    linear-gradient(90deg, var(--lantern) 0 10px, transparent 10px 14px),
+    linear-gradient(90deg, var(--rose) 0 10px, transparent 10px 14px),
+    linear-gradient(90deg, var(--dusk) 0 10px, transparent 10px 14px),
+    linear-gradient(90deg, var(--paper) 0 10px, transparent 10px 14px);
+  background-size: 56px 10px, 98px 10px, 70px 10px, 126px 10px;
+  background-position: 0 0, 14px 0, 28px 0, 42px 0;
+  background-repeat: repeat-x;
+  opacity: 0.35;
+}
+
+/* Sections */
+
+.dk-section {
+  padding: 5rem 0;
+  background: var(--night);
+}
+
+@media (min-width: 640px) {
+  .dk-section {
+    padding: 6.5rem 0;
+  }
+}
+
+.dk h2 {
+  text-align: center;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+}
+
+.dk-sub {
+  margin: 1rem auto 0;
+  max-width: 36rem;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dk-cards {
+  margin: 3.5rem auto 0;
+  display: grid;
+  gap: 1.25rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .dk-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.dk-card {
+  display: flex;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1.25rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--night-2), rgba(18, 26, 49, 0.6));
+  border: 1px solid var(--line);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dk-card:hover {
+  border-color: rgba(243, 154, 75, 0.45);
+  transform: translateY(-2px);
+}
+
+@media (min-width: 900px) {
+  .dk-card {
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+}
+
+.dk-card-shot {
+  position: relative;
+  display: block;
+  flex: 0 0 34%;
+  max-width: 9rem;
+  overflow: hidden;
+  border-radius: 18px;
+  aspect-ratio: 360 / 780;
+}
+
+@media (min-width: 900px) {
+  .dk-card-shot {
+    flex: none;
+    width: 52%;
+    max-width: none;
+    margin: 0 auto;
+  }
+}
+
+.dk-card-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dk-card-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dk-card-kind {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dusk);
+}
+
+.dk-card-name {
+  margin-top: 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.dk-card-line {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dk-more {
+  margin: 2rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  font-size: 0.92rem;
+}
+
+.dk-more a {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.dk-more a:hover {
+  border-color: rgba(233, 227, 218, 0.35);
+  color: var(--text);
+}
+
+.dk-more strong {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+/* How it starts */
+
+.dk-steps {
+  margin: 3.5rem auto 0;
+  max-width: 64rem;
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+
+@media (min-width: 768px) {
+  .dk-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.dk-steps li {
+  counter-increment: step;
+  padding: 1.75rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(18, 26, 49, 0.55);
+}
+
+.dk-steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(243, 154, 75, 0.14);
+  color: var(--lantern);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.dk-steps h3 {
+  margin-top: 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.dk-steps p {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.dk-center {
+  margin-top: 3rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* AI consultation band: the dusk blue moment. */
+.dk-band {
+  padding: 4.5rem 0;
+  background:
+    radial-gradient(60% 120% at 85% 50%, rgba(224, 122, 152, 0.18), transparent 70%),
+    linear-gradient(120deg, #18264a, #22356a);
+}
+
+.dk-band-inner {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .dk-band-inner {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    text-align: left;
+  }
+
+  .dk-band h2,
+  .dk-band .dk-sub {
+    text-align: left;
+    margin-left: 0;
+  }
+}
+
+/* Footer */
+
+.dk-foot {
+  padding: 2rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.dk-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dk-foot .dk-mark {
+  margin-right: 0.5rem;
+}
+
+.dk-foot-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.dk-foot-links a:hover {
+  color: var(--text);
+}
