@@ -1,0 +1,692 @@
+/* The Blossom concept (/concepts/blossom): the home page on a street at dusk.
+   Blossom pinks overhead, a teal sky, a dark indigo street and warm lamp
+   light. Everything here is scoped to .bl, so nothing leaks into the live
+   site. Phone first; the desktop layout starts at 960px. */
+
+.bl {
+  --night: #100f28;
+  --street: #17153f;
+  --ink: #15123a;
+  --plum: #27103c;
+  --rose: #c23876;
+  --pink: #f69cba;
+  --petal: #ffd4df;
+  --lamp: #ffb45c;
+  --lamp-light: #ffc988;
+  --cream: #fbf1e3;
+  --haze: #c9c1e6;
+  --rule: rgba(255, 212, 223, 0.16);
+  --serif: var(--font-blossom-serif), 'Iowan Old Style', Georgia, serif;
+  --sans: var(--font-blossom-sans), system-ui, -apple-system, sans-serif;
+  --edge: max(6.5vw, 22px);
+  position: relative;
+  background: var(--night);
+  color: var(--cream);
+  font-family: var(--sans);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The browser's own edges (overscroll, iOS bars) take the page's colours. */
+html:has(.bl) {
+  background: linear-gradient(to bottom, #27103c 50%, #100f28 50%) fixed;
+}
+
+/* A fine grain over the whole page, like the tooth of painted paper. */
+.bl::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bl a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl i {
+  font-style: normal;
+}
+
+.bl ::selection {
+  background: var(--lamp);
+  color: var(--ink);
+}
+
+.bl :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 4px;
+}
+
+.bl-nowrap {
+  white-space: nowrap;
+}
+
+/* ───────── Header ───────── */
+
+.bl-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 64px;
+  padding: 0 var(--edge);
+}
+
+.bl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+}
+
+/* The studio's four-tile mark, in the evening's colours. */
+.bl-mark {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.bl-mark i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+}
+.bl-mark i:nth-child(1) { left: 0; top: 0; background: var(--lamp); }
+.bl-mark i:nth-child(2) { left: 10px; top: 0; background: var(--cream); }
+.bl-mark i:nth-child(3) { left: 10px; top: 10px; background: #4fbdc1; }
+.bl-mark i:nth-child(4) { left: 0; top: 10px; background: var(--pink); }
+
+.bl-brand-name {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.bl-brand-by {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--petal);
+}
+
+.bl-nav {
+  display: none;
+  gap: 30px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.bl-nav a {
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms ease;
+}
+@media (hover: hover) {
+  .bl-nav a:hover { border-bottom-color: var(--petal); }
+}
+
+.bl-header-talk {
+  padding: 9px 14px;
+  border: 1px solid rgba(251, 241, 227, 0.7);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) {
+  .bl-header-talk:hover { background: var(--cream); color: var(--plum); }
+}
+
+/* ───────── The first screen ───────── */
+
+.bl-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  padding: 148px var(--edge) 36px;
+  /* What shows until the painting arrives: the same sky, flat. */
+  background: linear-gradient(to bottom, #27103c 0%, #22407c 22%, #2b86a8 40%, #4fbdc1 56%, #93dccd 70%, #17153f 71%, #100f28 100%);
+}
+
+.bl-painting {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.bl-painting.is-painted {
+  opacity: 1;
+}
+
+.bl-hero-copy {
+  max-width: 600px;
+  color: var(--ink);
+}
+
+.bl-h1 {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.7rem, 12.2vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.bl-lede {
+  margin-top: 18px;
+  max-width: 31em;
+  font-size: 16.5px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+/* The one button: a lamp-lit sign. No glow; the painting has the glow. */
+.bl-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 15px 22px 16px;
+  background: var(--lamp);
+  color: #1d0f2e !important;
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 rgba(150, 62, 8, 0.38), 0 10px 22px -12px rgba(16, 15, 40, 0.75);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.005em;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.bl-talk span {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+@media (hover: hover) {
+  .bl-talk:hover { background: var(--lamp-light); transform: translateY(-1px); }
+  .bl-talk:hover span { transform: translateX(4px); }
+}
+.bl-talk:active {
+  transform: translateY(2px);
+}
+
+.bl-quote-line {
+  margin-top: 16px;
+  max-width: 30em;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+/* The app screens, standing in a row on the street. */
+.bl-street {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.bl-window {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.bl-window.is-tall {
+  flex-grow: 1.16;
+}
+.bl-window a {
+  display: flex;
+  flex-direction: column;
+}
+
+.bl-screen {
+  display: block;
+  overflow: hidden;
+  border: 4px solid #0c0a20;
+  border-radius: 14% / 6.5%;
+  background: #0c0a20;
+  outline: 1px solid rgba(255, 224, 178, 0.34);
+  outline-offset: 0;
+  transition: transform 220ms ease;
+}
+.bl-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11.5% / 5.3%;
+}
+@media (hover: hover) {
+  .bl-window a:hover .bl-screen { transform: translateY(-6px); }
+}
+
+.bl-window-words {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+.bl-window-name {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: var(--cream);
+}
+.bl-window-kind {
+  /* Every caption is the same height, so the screens all stand on one line. */
+  min-height: 4.4em;
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--haze);
+}
+
+/* Petals drifting down the first screen. */
+.bl-drift {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bl-drift i {
+  position: absolute;
+  left: var(--left);
+  top: -4%;
+  width: var(--size);
+  height: calc(var(--size) * 0.62);
+  border-radius: 80% 20% 80% 20%;
+  background: var(--petal);
+  opacity: 0.9;
+  animation: bl-fall var(--seconds) linear var(--wait) infinite;
+}
+.bl-drift i:nth-child(3n) { background: var(--pink); }
+.bl-drift i:nth-child(4n) { background: #ffe6ec; }
+
+@keyframes bl-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(26px, 27vh, 0) rotate(140deg); }
+  50% { transform: translate3d(-8px, 54vh, 0) rotate(250deg); }
+  75% { transform: translate3d(34px, 81vh, 0) rotate(400deg); }
+  100% { transform: translate3d(8px, 112vh, 0) rotate(520deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-drift { display: none; }
+  .bl-screen, .bl-talk, .bl-talk span { transition: none; }
+}
+
+/* ───────── Shared pieces below the first screen ───────── */
+
+.bl-h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 7.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.008em;
+}
+
+.bl-head-sub {
+  margin-top: 14px;
+  max-width: 34em;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--haze);
+}
+
+.bl-link {
+  display: inline-flex;
+  gap: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--lamp);
+  color: var(--lamp-light) !important;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bl-link span {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+@media (hover: hover) {
+  .bl-link:hover span { transform: translateX(4px); }
+}
+
+/* ───────── The apps ───────── */
+
+.bl-work {
+  padding: 84px var(--edge) 30px;
+}
+
+.bl-app {
+  display: grid;
+  gap: 30px;
+  margin-top: 56px;
+  padding-top: 44px;
+  border-top: 1px solid var(--rule);
+}
+
+.bl-app-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.bl-app-status {
+  position: relative;
+  padding-left: 16px;
+  color: var(--lamp-light);
+}
+/* A small lamp beside what is live. */
+.bl-app-status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px rgba(255, 180, 92, 0.2);
+}
+
+.bl-app-name {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 9vw, 3.3rem);
+  line-height: 1.05;
+}
+
+.bl-app-line {
+  margin-top: 14px;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #e4dcf2;
+}
+
+.bl-partner {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--haze);
+}
+.bl-partner a {
+  border-bottom: 1px solid rgba(201, 193, 230, 0.5);
+}
+
+.bl-app-words .bl-link {
+  margin-top: 22px;
+}
+
+/* An app's screens stand in a row on their own strip of street; the painting
+   behind them puts their light and a few petals on the ground. */
+.bl-app-shots {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 76px;
+}
+.bl-app-shots .bl-painting {
+  inset: 0 -70px;
+  width: calc(100% + 140px);
+}
+.bl-app-shots .bl-screen {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The middle screen is the tallest, like rooflines along a street. */
+.bl-app-shots .bl-screen.is-tall {
+  flex-grow: 1.15;
+}
+
+.bl-more {
+  margin-top: 64px;
+  padding-top: 30px;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--haze);
+}
+.bl-more .bl-link {
+  margin-left: 6px;
+}
+
+/* ───────── How it starts ───────── */
+
+.bl-start {
+  display: grid;
+  gap: 44px;
+  padding: 84px var(--edge) 40px;
+}
+
+.bl-photo {
+  position: relative;
+  max-width: 420px;
+}
+.bl-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4.6;
+  object-fit: cover;
+  object-position: 50% 42%;
+  border-radius: 3px;
+  outline: 1px solid rgba(255, 224, 178, 0.3);
+  outline-offset: 7px;
+}
+.bl-photo figcaption {
+  margin-top: 20px;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--haze);
+}
+
+/* The three steps hang on one wire, each under its own bulb. */
+.bl-steps {
+  position: relative;
+  margin-top: 34px;
+  padding-left: 34px;
+  list-style: none;
+}
+.bl-steps::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  bottom: 18px;
+  width: 1px;
+  background: #3a3270;
+}
+.bl-steps li {
+  position: relative;
+  padding-bottom: 26px;
+}
+.bl-steps li::before {
+  content: '';
+  position: absolute;
+  left: -32px;
+  top: 7px;
+  width: 9px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 4px rgba(255, 180, 92, 0.16), 0 0 0 9px rgba(255, 180, 92, 0.06);
+}
+.bl-steps h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.bl-steps p {
+  margin-top: 5px;
+  max-width: 32em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--haze);
+}
+
+.bl-maker {
+  margin-top: 14px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+  max-width: 34em;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: #e4dcf2;
+}
+.bl-maker .bl-link {
+  margin-left: 6px;
+}
+
+/* ───────── The close ───────── */
+
+.bl-close {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 60px;
+  padding: 150px var(--edge) 96px;
+  background: linear-gradient(to bottom, var(--night), #1a1444 55%, #27103c);
+}
+
+.bl-strand {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 96px;
+}
+
+.bl-close-title {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 11vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.bl-close-line {
+  margin-top: 18px;
+  max-width: 30em;
+  font-size: 17.5px;
+  line-height: 1.6;
+  color: #e4dcf2;
+}
+
+.bl-close .bl-talk {
+  margin-top: 30px;
+}
+
+/* ───────── Footer ───────── */
+
+.bl-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px var(--edge) 34px;
+  background: #27103c;
+  border-top: 1px solid rgba(255, 212, 223, 0.14);
+  font-size: 13px;
+  color: var(--petal);
+}
+.bl-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.bl-foot a {
+  border-bottom: 1px solid rgba(255, 212, 223, 0.4);
+}
+
+/* ───────── Wider screens ───────── */
+
+@media (min-width: 640px) {
+  .bl-street { gap: 22px; max-width: 620px; }
+  .bl-window-name { font-size: 18px; }
+  .bl-window-kind { font-size: 13px; min-height: 3.2em; }
+  .bl-app-shots { gap: 20px; max-width: 640px; }
+  .bl-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+}
+
+@media (min-width: 960px) {
+  .bl-header { height: 84px; gap: 34px; }
+  .bl-nav { display: flex; }
+  .bl-brand-name { font-size: 19px; }
+  .bl-header-talk { padding: 10px 16px; font-size: 14px; }
+
+  .bl-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    gap: 40px;
+    /* Tall enough that the words always end above the far town, even on a short screen. */
+    min-height: max(100svh, 830px);
+    padding: 0 var(--edge);
+  }
+  .bl-hero-copy {
+    align-self: start;
+    padding-top: clamp(158px, 23vh, 250px);
+  }
+  .bl-h1 { font-size: clamp(3.5rem, 5.5vw, 5.4rem); }
+  .bl-lede { margin-top: 24px; font-size: 19px; }
+  .bl-talk { margin-top: 32px; padding: 17px 26px 18px; font-size: 17px; }
+  .bl-quote-line { margin-top: 20px; font-size: 14.5px; }
+
+  .bl-street {
+    align-self: end;
+    justify-content: flex-end;
+    max-width: none;
+    gap: clamp(18px, 2.1vw, 34px);
+    margin: 0;
+    padding-bottom: 34px;
+  }
+  .bl-window { flex: 0 1 clamp(150px, 13.6vw, 215px); }
+  .bl-window.is-tall { flex: 0 1 clamp(176px, 16vw, 252px); }
+  .bl-window-words { margin-top: 26px; }
+  .bl-window-name { font-size: 21px; }
+  .bl-window-kind { margin-top: 6px; font-size: 13.5px; min-height: 4.4em; }
+
+  .bl-work { padding: 130px var(--edge) 40px; }
+  .bl-app {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 72px;
+    margin-top: 72px;
+    padding-top: 72px;
+  }
+  /* Every other app swaps sides. */
+  .bl-app:nth-of-type(even) .bl-app-words { order: 2; }
+  .bl-app-shots { max-width: none; gap: 24px; padding-bottom: 96px; }
+  .bl-app-line { font-size: 18.5px; }
+
+  .bl-start {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 88px;
+    padding: 150px var(--edge) 60px;
+  }
+  .bl-steps h3 { font-size: 25px; }
+
+  .bl-close { padding: 190px var(--edge) 130px; }
+}
