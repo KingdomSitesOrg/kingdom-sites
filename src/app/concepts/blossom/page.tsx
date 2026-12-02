@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { Metadata, Viewport } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -7,23 +6,32 @@ import LatinPartner from '@/components/cinematic/LatinPartner'
 import { INQUIRE_CTA, INQUIRE_PATH } from '@/lib/contact'
 import { APP_OFFER, PROCESS, QUOTE_LINE } from '@/lib/partnership'
 import { PHOTOS, PROJECTS, SHOTS, type Shot } from '@/lib/work'
+import BlossomCanopy from './_components/BlossomCanopy'
 import DuskPainting from './_components/DuskPainting'
-import StringLights from './_components/StringLights'
+import FallingPetals from './_components/FallingPetals'
+import PetalRest from './_components/PetalRest'
 import './blossom.css'
 
 /*
  * The Blossom concept: a possible Kingdom Sites home page, set on a street at dusk.
  *
  * The first screen is a painting made by code (see _lib/painting.ts): a teal
- * evening sky, a canopy of blossom, a strand of string lights and a dark
- * street. The three app screens stand on that street like lit windows, and
- * the painting puts their light on the ground under them. One button: Start
- * a conversation. It lives only at /concepts/blossom and is kept out of search.
+ * evening sky, a canopy of blossom and a dark street covered in petals. The
+ * three app screens stand on that street. One button: Start a conversation.
+ *
+ * The flowers move with the page. The canopy sways, and parts as the first
+ * screen scrolls away; a few petals fall down the whole page, stirred by
+ * scrolling; petals settle on the line above each section as it arrives; and
+ * a last bough lowers over the closing section. All of it sits behind the
+ * words and the app screens, and all of it stays still for a visitor who has
+ * asked for less motion.
+ *
+ * It lives only at /concepts/blossom and is kept out of search.
  */
 
 export const metadata: Metadata = {
   title: { absolute: 'Blossom concept | Kingdom Sites' },
-  description: 'A concept for the Kingdom Sites home page: the apps as lit windows on a street at dusk.',
+  description: 'A concept for the Kingdom Sites home page: the apps on a street at dusk, under a canopy of blossom.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   alternates: { canonical: '/concepts/blossom' },
 }
@@ -42,14 +50,13 @@ function project(slug: string) {
   return found
 }
 
-/* The three screens on the street. `glow` is the colour each one throws on the ground. */
-const WINDOWS = [
+/* The three screens standing on the street in the first screen. */
+const STREET_APPS = [
   {
     name: project('tap-to-tick').name,
     kind: 'Expense app for iPhone',
     href: '/tap-to-tick',
     shot: SHOTS.tapOverview,
-    glow: '#dbe8ff',
     tall: false,
   },
   {
@@ -57,7 +64,6 @@ const WINDOWS = [
     kind: 'Latin learning game for iPhone and Android',
     href: '/latin-game',
     shot: SHOTS.latinHome,
-    glow: '#f6e2b4',
     tall: true,
   },
   {
@@ -65,7 +71,6 @@ const WINDOWS = [
     kind: 'Crew app for landscaping businesses',
     href: '/ruta',
     shot: SHOTS.rutaQueue,
-    glow: '#eaf3e6',
     tall: false,
   },
 ]
@@ -78,8 +83,6 @@ type AppStory = {
   line: string
   linkLabel: string
   partner?: boolean
-  /** The colour its screens throw on the street. */
-  glow: string
   shots: Shot[]
 }
 
@@ -95,7 +98,6 @@ const APP_STORIES: AppStory[] = [
     line: 'A Latin learning game for iPhone and Android: curriculum, play, and a reason for students to come back every day.',
     linkLabel: 'See JAM Legio',
     partner: true,
-    glow: '#f6e2b4',
     shots: [SHOTS.latinMap, SHOTS.latinCase, SHOTS.latinBoard],
   },
   {
@@ -105,7 +107,6 @@ const APP_STORIES: AppStory[] = [
     status: project('ruta').status,
     line: 'Helped build a live service-management platform for landscaping businesses, on Ruta’s team.',
     linkLabel: 'See Ruta',
-    glow: '#eaf3e6',
     shots: [SHOTS.rutaVisit, SHOTS.rutaQueue, SHOTS.rutaTime],
   },
   {
@@ -115,24 +116,8 @@ const APP_STORIES: AppStory[] = [
     status: project('tap-to-tick').status,
     line: 'A focused iPhone expense app — log a purchase in one tap.',
     linkLabel: 'See Tap to Tick',
-    glow: '#dbe8ff',
     shots: [SHOTS.tapLog, SHOTS.tapOverview, TAP_HISTORY],
   },
-]
-
-/* Petals that drift down the first screen. Each one: where it starts across the
-   screen, how long it takes to fall, how late it starts, and how big it is. */
-const DRIFTING_PETALS = [
-  { left: '6%', seconds: 19, wait: -3, size: 9 },
-  { left: '17%', seconds: 26, wait: -14, size: 7 },
-  { left: '29%', seconds: 22, wait: -8, size: 10 },
-  { left: '38%', seconds: 30, wait: -21, size: 6 },
-  { left: '47%', seconds: 24, wait: -11, size: 8 },
-  { left: '58%', seconds: 28, wait: -5, size: 7 },
-  { left: '66%', seconds: 21, wait: -17, size: 10 },
-  { left: '77%', seconds: 27, wait: -9, size: 8 },
-  { left: '86%', seconds: 23, wait: -19, size: 6 },
-  { left: '94%', seconds: 29, wait: -2, size: 9 },
 ]
 
 function Mark() {
@@ -161,6 +146,9 @@ function TalkButton() {
 export default function BlossomConcept() {
   return (
     <div className={`bl ${serif.variable} ${sans.variable}`}>
+      {/* Behind everything else on the page: see FallingPetals.tsx. */}
+      <FallingPetals />
+
       <header className="bl-header">
         <Link href="#top" className="bl-brand">
           <Mark />
@@ -180,23 +168,10 @@ export default function BlossomConcept() {
       </header>
 
       <section className="bl-hero" id="top">
-        <DuskPainting />
-
-        <div className="bl-drift" aria-hidden="true">
-          {DRIFTING_PETALS.map((petal) => (
-            <i
-              key={petal.left}
-              style={
-                {
-                  '--left': petal.left,
-                  '--seconds': `${petal.seconds}s`,
-                  '--wait': `${petal.wait}s`,
-                  '--size': `${petal.size}px`,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
+        {/* The painting, in three layers: the sky and street stay still, the two halves of the canopy move. */}
+        <DuskPainting part="sky" />
+        <BlossomCanopy part="left" />
+        <BlossomCanopy part="right" />
 
         <div className="bl-hero-copy">
           <h1 className="bl-h1">
@@ -213,22 +188,22 @@ export default function BlossomConcept() {
         </div>
 
         <ul className="bl-street" aria-label="Apps I have built">
-          {WINDOWS.map((lit) => (
-            <li key={lit.name} className={`bl-window${lit.tall ? ' is-tall' : ''}`}>
-              <Link href={lit.href}>
-                <span className="bl-screen" data-dusk-window={lit.glow}>
+          {STREET_APPS.map((app) => (
+            <li key={app.name} className={`bl-street-app${app.tall ? ' is-tall' : ''}`}>
+              <Link href={app.href}>
+                <span className="bl-screen" data-dusk-screen>
                   <Image
-                    src={lit.shot.src}
-                    alt={lit.shot.alt}
-                    width={lit.shot.w}
-                    height={lit.shot.h}
+                    src={app.shot.src}
+                    alt={app.shot.alt}
+                    width={app.shot.w}
+                    height={app.shot.h}
                     sizes="(min-width: 960px) 240px, 34vw"
                     priority
                   />
                 </span>
-                <span className="bl-window-words" data-dusk-quiet>
-                  <span className="bl-window-name">{lit.name}</span>
-                  <span className="bl-window-kind">{lit.kind}</span>
+                <span className="bl-street-words" data-dusk-quiet>
+                  <span className="bl-street-name">{app.name}</span>
+                  <span className="bl-street-kind">{app.kind}</span>
                 </span>
               </Link>
             </li>
@@ -244,8 +219,9 @@ export default function BlossomConcept() {
           <p className="bl-head-sub">{APP_OFFER.sub}</p>
         </div>
 
-        {APP_STORIES.map((app) => (
+        {APP_STORIES.map((app, index) => (
           <article key={app.name} className="bl-app">
+            <PetalRest seed={311 + index * 17} />
             <div className="bl-app-words">
               <p className="bl-app-facts">
                 <span>{app.platforms}</span>
@@ -260,8 +236,8 @@ export default function BlossomConcept() {
             </div>
             <div className="bl-app-shots">
               <DuskPainting part="street" />
-              {app.shots.map((shot, index) => (
-                <span key={shot.src} className={`bl-screen${index === 1 ? ' is-tall' : ''}`} data-dusk-window={app.glow}>
+              {app.shots.map((shot, shotIndex) => (
+                <span key={shot.src} className={`bl-screen${shotIndex === 1 ? ' is-tall' : ''}`} data-dusk-screen>
                   <Image src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} sizes="(min-width: 960px) 220px, 32vw" />
                 </span>
               ))}
@@ -270,6 +246,7 @@ export default function BlossomConcept() {
         ))}
 
         <p className="bl-more">
+          <PetalRest seed={401} count={7} />
           Websites and platforms too: Farzana Classroom, the Delta Development Project and KCUPG.{' '}
           <Link href="/portfolio" className="bl-link">
             See all my work <Arrow />
@@ -316,7 +293,7 @@ export default function BlossomConcept() {
 
       <section className="bl-close" aria-labelledby="bl-close-title">
         <DuskPainting part="street" />
-        <StringLights />
+        <BlossomCanopy part="closing" />
         <h2 id="bl-close-title" className="bl-close-title">
           Yours could be next.
         </h2>

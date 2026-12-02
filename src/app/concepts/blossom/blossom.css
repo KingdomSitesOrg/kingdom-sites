@@ -1,7 +1,14 @@
 /* The Blossom concept (/concepts/blossom): the home page on a street at dusk.
-   Blossom pinks overhead, a teal sky, a dark indigo street and warm lamp
-   light. Everything here is scoped to .bl, so nothing leaks into the live
-   site. Phone first; the desktop layout starts at 960px. */
+   Blossom pinks overhead, a teal sky, a dark indigo street, and one amber
+   for the button. Everything here is scoped to .bl, so nothing leaks into
+   the live site. Phone first; the desktop layout starts at 960px.
+
+   How the page is layered, back to front (all inside .bl):
+     1. the page's own dark ground
+     2. the first screen's painting: sky and street, then the two canopy halves
+     3. the falling petals, fixed to the screen
+     4. the words and the app screens
+   The petals and the canopy are always behind the words and the screens. */
 
 .bl {
   --night: #100f28;
@@ -11,8 +18,8 @@
   --rose: #c23876;
   --pink: #f69cba;
   --petal: #ffd4df;
-  --lamp: #ffb45c;
-  --lamp-light: #ffc988;
+  --amber: #ffb45c;
+  --amber-light: #ffc988;
   --cream: #fbf1e3;
   --haze: #c9c1e6;
   --rule: rgba(255, 212, 223, 0.16);
@@ -20,7 +27,12 @@
   --sans: var(--font-blossom-sans), system-ui, -apple-system, sans-serif;
   --edge: max(6.5vw, 22px);
   position: relative;
-  background: var(--night);
+  /* Keeps the layers above in this order, and behind nothing else on the site. */
+  isolation: isolate;
+  /* Night, warming to plum at the foot of the page, under the closing section. */
+  background:
+    linear-gradient(to top, #27103c 0, #27103c 90px, #1a1444 420px, rgba(16, 15, 40, 0) 800px) no-repeat bottom / 100% 800px,
+    var(--night);
   color: var(--cream);
   font-family: var(--sans);
   overflow-x: clip;
@@ -32,9 +44,11 @@ html:has(.bl) {
   background: linear-gradient(to bottom, #27103c 50%, #100f28 50%) fixed;
 }
 
-/* A fine grain over the whole page, like the tooth of painted paper. */
+/* A fine grain over the whole page, like the tooth of painted paper. Desktop
+   only: blending it over a moving page is more than a phone should be asked to do. */
 .bl::after {
   content: '';
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -54,12 +68,12 @@ html:has(.bl) {
 }
 
 .bl ::selection {
-  background: var(--lamp);
+  background: var(--amber);
   color: var(--ink);
 }
 
 .bl :focus-visible {
-  outline: 2px solid var(--lamp);
+  outline: 2px solid var(--amber);
   outline-offset: 4px;
 }
 
@@ -99,7 +113,7 @@ html:has(.bl) {
   width: 8px;
   height: 8px;
 }
-.bl-mark i:nth-child(1) { left: 0; top: 0; background: var(--lamp); }
+.bl-mark i:nth-child(1) { left: 0; top: 0; background: var(--amber); }
 .bl-mark i:nth-child(2) { left: 10px; top: 0; background: var(--cream); }
 .bl-mark i:nth-child(3) { left: 10px; top: 10px; background: #4fbdc1; }
 .bl-mark i:nth-child(4) { left: 0; top: 10px; background: var(--pink); }
@@ -151,15 +165,21 @@ html:has(.bl) {
 
 .bl-hero {
   position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 38px;
   padding: 148px var(--edge) 36px;
-  /* What shows until the painting arrives: the same sky, flat. */
-  background: linear-gradient(to bottom, #27103c 0%, #22407c 22%, #2b86a8 40%, #4fbdc1 56%, #93dccd 70%, #17153f 71%, #100f28 100%);
+}
+/* What shows until the painting arrives: the same sky, flat. */
+.bl-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background: linear-gradient(to bottom, #1b1950 0%, #22407c 12%, #2b86a8 26%, #4fbdc1 42%, #93dccd 70%, #17153f 71%, #100f28 100%);
 }
 
+/* A still layer of the painting (DuskPainting.tsx). */
 .bl-painting {
   position: absolute;
   inset: 0;
@@ -171,6 +191,119 @@ html:has(.bl) {
 }
 .bl-painting.is-painted {
   opacity: 1;
+}
+.bl-hero > .bl-painting {
+  z-index: -4;
+}
+
+/* A piece of the canopy (BlossomCanopy.tsx). The script sizes and places its
+   box, and moves it as the page scrolls; the sway inside it is the animation below. */
+.bl-canopy {
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  will-change: transform;
+  /* Each piece turns about the top corner it hangs from. */
+  transform-origin: 100% 0;
+}
+.bl-canopy.is-left {
+  transform-origin: 0 0;
+}
+.bl-canopy.is-closing {
+  z-index: -1;
+}
+.bl-canopy.is-painted {
+  opacity: 1;
+}
+/* Over the first screen, with motion allowed, the canopy stays overhead while it parts. */
+.bl-canopy.is-overhead {
+  position: fixed;
+}
+/* Put away while its section is off screen. */
+.bl-canopy.is-resting {
+  visibility: hidden;
+}
+
+.bl-canopy-sway {
+  width: 100%;
+  height: 100%;
+  transform-origin: inherit;
+  animation: bl-sway 9.5s ease-in-out infinite alternate;
+}
+.bl-canopy.is-right .bl-canopy-sway {
+  animation-duration: 12s;
+  animation-delay: -4s;
+  animation-direction: alternate-reverse;
+}
+.bl-canopy.is-closing .bl-canopy-sway {
+  animation-duration: 10.5s;
+  animation-delay: -2s;
+}
+/* Off screen, the sway stops. */
+.bl-canopy.is-resting .bl-canopy-sway {
+  animation-play-state: paused;
+}
+.bl-canopy canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Half a degree each way: the far end of a bough moves about a finger's width. */
+@keyframes bl-sway {
+  from { transform: rotate(-0.45deg); }
+  to { transform: rotate(0.55deg); }
+}
+
+/* The petals falling down the whole page (FallingPetals.tsx): fixed to the
+   screen, behind the words and the app screens. Hidden until the script moves them. */
+.bl-petal-fall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bl-petal-fall.is-live {
+  display: block;
+}
+.bl-petal-fall i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 80% 20% 80% 20%;
+  will-change: transform;
+}
+/* Fewer of them on a phone. */
+@media (max-width: 639px) {
+  .bl-petal-fall i:nth-child(n + 9) { display: none; }
+}
+
+/* Petals resting on the line above a section (PetalRest.tsx). While they wait
+   they are lifted off the line and unseen; then they float down onto it. */
+.bl-rest {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0;
+  pointer-events: none;
+}
+.bl-rest i {
+  position: absolute;
+  left: var(--across);
+  top: 0;
+  width: var(--width);
+  height: calc(var(--width) * 0.6);
+  margin-top: calc(var(--width) * -0.42);
+  border-radius: 80% 20% 80% 20%;
+  transform: rotate(var(--lie));
+  transition: transform 1300ms cubic-bezier(0.22, 0.7, 0.2, 1) var(--wait), opacity 500ms ease var(--wait);
+}
+.bl-rest.is-waiting i {
+  opacity: 0;
+  transform: translate3d(var(--drift-from), -56px, 0) rotate(calc(var(--lie) - 160deg));
 }
 
 .bl-hero-copy {
@@ -194,14 +327,14 @@ html:has(.bl) {
   font-weight: 500;
 }
 
-/* The one button: a lamp-lit sign. No glow; the painting has the glow. */
+/* The one button, in the page's one amber. */
 .bl-talk {
   display: inline-flex;
   align-items: center;
   gap: 12px;
   margin-top: 26px;
   padding: 15px 22px 16px;
-  background: var(--lamp);
+  background: var(--amber);
   color: #1d0f2e !important;
   border-radius: 4px;
   box-shadow: inset 0 -3px 0 rgba(150, 62, 8, 0.38), 0 10px 22px -12px rgba(16, 15, 40, 0.75);
@@ -215,7 +348,7 @@ html:has(.bl) {
   transition: transform 160ms ease;
 }
 @media (hover: hover) {
-  .bl-talk:hover { background: var(--lamp-light); transform: translateY(-1px); }
+  .bl-talk:hover { background: var(--amber-light); transform: translateY(-1px); }
   .bl-talk:hover span { transform: translateX(4px); }
 }
 .bl-talk:active {
@@ -239,14 +372,14 @@ html:has(.bl) {
   margin-top: auto;
 }
 
-.bl-window {
+.bl-street-app {
   flex: 1 1 0;
   min-width: 0;
 }
-.bl-window.is-tall {
+.bl-street-app.is-tall {
   flex-grow: 1.16;
 }
-.bl-window a {
+.bl-street-app a {
   display: flex;
   flex-direction: column;
 }
@@ -268,22 +401,22 @@ html:has(.bl) {
   border-radius: 11.5% / 5.3%;
 }
 @media (hover: hover) {
-  .bl-window a:hover .bl-screen { transform: translateY(-6px); }
+  .bl-street-app a:hover .bl-screen { transform: translateY(-6px); }
 }
 
-.bl-window-words {
+.bl-street-words {
   display: flex;
   flex-direction: column;
   margin-top: 16px;
 }
-.bl-window-name {
+.bl-street-name {
   font-family: var(--serif);
   font-weight: 700;
   font-size: 15.5px;
   line-height: 1.2;
   color: var(--cream);
 }
-.bl-window-kind {
+.bl-street-kind {
   /* Every caption is the same height, so the screens all stand on one line. */
   min-height: 4.4em;
   margin-top: 4px;
@@ -292,39 +425,11 @@ html:has(.bl) {
   color: var(--haze);
 }
 
-/* Petals drifting down the first screen. */
-.bl-drift {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.bl-drift i {
-  position: absolute;
-  left: var(--left);
-  top: -4%;
-  width: var(--size);
-  height: calc(var(--size) * 0.62);
-  border-radius: 80% 20% 80% 20%;
-  background: var(--petal);
-  opacity: 0.9;
-  animation: bl-fall var(--seconds) linear var(--wait) infinite;
-}
-.bl-drift i:nth-child(3n) { background: var(--pink); }
-.bl-drift i:nth-child(4n) { background: #ffe6ec; }
-
-@keyframes bl-fall {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25% { transform: translate3d(26px, 27vh, 0) rotate(140deg); }
-  50% { transform: translate3d(-8px, 54vh, 0) rotate(250deg); }
-  75% { transform: translate3d(34px, 81vh, 0) rotate(400deg); }
-  100% { transform: translate3d(8px, 112vh, 0) rotate(520deg); }
-}
-
+/* For a visitor who has asked for less motion: the painting, still. (The
+   scripts check the same setting and never start.) */
 @media (prefers-reduced-motion: reduce) {
-  .bl-drift { display: none; }
-  .bl-screen, .bl-talk, .bl-talk span { transition: none; }
+  .bl-canopy-sway { animation: none; }
+  .bl-rest i, .bl-screen, .bl-talk, .bl-talk span { transition: none; }
 }
 
 /* ───────── Shared pieces below the first screen ───────── */
@@ -349,8 +454,8 @@ html:has(.bl) {
   display: inline-flex;
   gap: 8px;
   padding-bottom: 3px;
-  border-bottom: 1px solid var(--lamp);
-  color: var(--lamp-light) !important;
+  border-bottom: 1px solid var(--amber);
+  color: var(--amber-light) !important;
   font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
@@ -370,6 +475,7 @@ html:has(.bl) {
 }
 
 .bl-app {
+  position: relative;
   display: grid;
   gap: 30px;
   margin-top: 56px;
@@ -390,20 +496,20 @@ html:has(.bl) {
 .bl-app-status {
   position: relative;
   padding-left: 16px;
-  color: var(--lamp-light);
+  color: var(--amber-light);
 }
-/* A small lamp beside what is live. */
+/* A petal beside what is live. */
 .bl-app-status::before {
   content: '';
   position: absolute;
   left: 0;
   top: 50%;
-  width: 7px;
-  height: 9px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--lamp);
-  box-shadow: 0 0 0 3px rgba(255, 180, 92, 0.2);
+  width: 10px;
+  height: 6px;
+  margin-top: -4px;
+  border-radius: 80% 20% 80% 20%;
+  background: var(--pink);
+  transform: rotate(-24deg);
 }
 
 .bl-app-name {
@@ -437,14 +543,14 @@ html:has(.bl) {
 }
 
 /* An app's screens stand in a row on their own strip of street; the painting
-   behind them puts their light and a few petals on the ground. */
+   behind them scatters petals on the ground and gathers a drift at their feet. */
 .bl-app-shots {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  padding-bottom: 76px;
+  padding-bottom: 58px;
 }
 .bl-app-shots .bl-painting {
   inset: 0 -70px;
@@ -460,6 +566,7 @@ html:has(.bl) {
 }
 
 .bl-more {
+  position: relative;
   margin-top: 64px;
   padding-top: 30px;
   border-top: 1px solid var(--rule);
@@ -501,21 +608,22 @@ html:has(.bl) {
   color: var(--haze);
 }
 
-/* The three steps hang on one wire, each under its own bulb. */
+/* The three steps grow along one thin branch, each from its own blossom. */
 .bl-steps {
   position: relative;
   margin-top: 34px;
-  padding-left: 34px;
+  padding-left: 38px;
   list-style: none;
 }
 .bl-steps::before {
   content: '';
   position: absolute;
-  left: 6px;
-  top: 4px;
-  bottom: 18px;
-  width: 1px;
-  background: #3a3270;
+  left: 8px;
+  top: 8px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 2px;
+  background: #43305f;
 }
 .bl-steps li {
   position: relative;
@@ -524,13 +632,11 @@ html:has(.bl) {
 .bl-steps li::before {
   content: '';
   position: absolute;
-  left: -32px;
-  top: 7px;
-  width: 9px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--lamp);
-  box-shadow: 0 0 0 4px rgba(255, 180, 92, 0.16), 0 0 0 9px rgba(255, 180, 92, 0.06);
+  left: -39px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%23f69cba'%3E%3Cellipse cy='-5' rx='3.4' ry='4.6'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(72)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(144)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(216)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2.2' fill='%23a8245f'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .bl-steps h3 {
   font-family: var(--serif);
@@ -561,6 +667,8 @@ html:has(.bl) {
 
 /* ───────── The close ───────── */
 
+/* A last bough of blossom hangs over it, and petals lie along its foot. Its
+   warm ground is the page's own (see .bl), so the falling petals show here too. */
 .bl-close {
   position: relative;
   isolation: isolate;
@@ -568,15 +676,7 @@ html:has(.bl) {
   flex-direction: column;
   align-items: flex-start;
   margin-top: 60px;
-  padding: 150px var(--edge) 96px;
-  background: linear-gradient(to bottom, var(--night), #1a1444 55%, #27103c);
-}
-
-.bl-strand {
-  position: absolute;
-  inset: 0 0 auto 0;
-  width: 100%;
-  height: 96px;
+  padding: 170px var(--edge) 96px;
 }
 
 .bl-close-title {
@@ -624,13 +724,15 @@ html:has(.bl) {
 
 @media (min-width: 640px) {
   .bl-street { gap: 22px; max-width: 620px; }
-  .bl-window-name { font-size: 18px; }
-  .bl-window-kind { font-size: 13px; min-height: 3.2em; }
+  .bl-street-name { font-size: 18px; }
+  .bl-street-kind { font-size: 13px; min-height: 3.2em; }
   .bl-app-shots { gap: 20px; max-width: 640px; }
   .bl-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 }
 
 @media (min-width: 960px) {
+  .bl::after { display: block; }
+
   .bl-header { height: 84px; gap: 34px; }
   .bl-nav { display: flex; }
   .bl-brand-name { font-size: 19px; }
@@ -661,11 +763,11 @@ html:has(.bl) {
     margin: 0;
     padding-bottom: 34px;
   }
-  .bl-window { flex: 0 1 clamp(150px, 13.6vw, 215px); }
-  .bl-window.is-tall { flex: 0 1 clamp(176px, 16vw, 252px); }
-  .bl-window-words { margin-top: 26px; }
-  .bl-window-name { font-size: 21px; }
-  .bl-window-kind { margin-top: 6px; font-size: 13.5px; min-height: 4.4em; }
+  .bl-street-app { flex: 0 1 clamp(150px, 13.6vw, 215px); }
+  .bl-street-app.is-tall { flex: 0 1 clamp(176px, 16vw, 252px); }
+  .bl-street-words { margin-top: 26px; }
+  .bl-street-name { font-size: 21px; }
+  .bl-street-kind { margin-top: 6px; font-size: 13.5px; min-height: 4.4em; }
 
   .bl-work { padding: 130px var(--edge) 40px; }
   .bl-app {
@@ -677,7 +779,7 @@ html:has(.bl) {
   }
   /* Every other app swaps sides. */
   .bl-app:nth-of-type(even) .bl-app-words { order: 2; }
-  .bl-app-shots { max-width: none; gap: 24px; padding-bottom: 96px; }
+  .bl-app-shots { max-width: none; gap: 24px; padding-bottom: 66px; }
   .bl-app-line { font-size: 18.5px; }
 
   .bl-start {

@@ -1,11 +1,14 @@
-/* The dusk painting behind the Blossom concept's first screen.
+/* The dusk painting behind the Blossom concept.
 
    Nothing here is a picture file. The scene is painted by this code, one
-   brush mark at a time, on a canvas: a teal evening sky, a far town with its
-   lights on, a dark street, a canopy of blossom overhead, a strand of string
-   lights, and the glow the app screens throw on the street. The marks are
-   placed with a steady random source, so it is the same painting on every
-   visit and at every screen size. */
+   brush mark at a time, on a canvas: a teal evening sky, a far town, a dark
+   street covered in fallen petals, and a canopy of blossom overhead. The
+   marks are placed with a steady random source, so it is the same painting
+   on every visit and at every screen size.
+
+   The painting is made in layers, each on its own canvas, so the page can
+   move them apart: the sky and street stay still, and the two halves of the
+   canopy sway and part as the page scrolls (see BlossomCanopy.tsx). */
 
 import {
   clamp,
@@ -22,28 +25,31 @@ import {
   type Rgb,
 } from './brush'
 
-/** A lit app screen standing on the street, in CSS pixels from the painting's top left. */
-export type LitWindow = { left: number; top: number; width: number; height: number; tint: string }
-
-/** A part of the painting that holds words, where loose petals would get in the way of reading. */
-export type QuietBox = { left: number; top: number; width: number; height: number }
+/** A box in the painting, in CSS pixels from its top left. */
+export type Box = { left: number; top: number; width: number; height: number }
 
 export type Scene = {
   width: number
   height: number
   /** Where the street meets the sky, in CSS pixels from the top. */
   streetY: number
-  windows: LitWindow[]
-  quiet: QuietBox[]
+  /** The app screens standing on the street: petals gather at their feet. */
+  screens: Box[]
+  /** Where words are written, so loose petals stay off them. */
+  quiet: Box[]
 }
+
+/** Which piece of the canopy a canvas carries: the two halves over the first screen, or the bough over the close. */
+export type CanopyPart = 'left' | 'right' | 'closing'
 
 type Point = { x: number; y: number }
 
 const WHITE = rgb('#ffffff')
 const NIGHT = rgb('#100f28')
-const LAMP = rgb('#ffb45c')
-const LAMP_CORE = rgb('#fff3cf')
 const CANOPY_SHADE = rgb('#1f0d33')
+
+/** Below this width the page stacks its words above its screens (the same number as the stylesheet's). */
+const STACKED_BELOW = 960
 
 /* The sky from the top of the painting (0) down to the street (1). */
 const SKY: ColorStop[] = [
@@ -64,9 +70,11 @@ const STREET: ColorStop[] = [
   { at: 1, color: NIGHT },
 ]
 
-/* The blossom, from the shadow deep inside the canopy to the petals that catch the light.
-   `lift` moves a layer up (negative) or down (positive) inside its cluster: the light
-   comes from the street below, so the pale petals sit low and the shadow sits high. */
+const PETAL_PINKS = [rgb('#f69cba'), rgb('#e56798'), rgb('#ffd4df'), rgb('#c23876')]
+
+/* The blossom, from the shadow deep inside the canopy to the petals that catch the last light.
+   `lift` moves a layer up (negative) or down (positive) inside its cluster: the pale petals
+   sit low, where the evening sky lights them, and the shadow sits high. */
 const BLOSSOM_LAYERS = [
   { color: rgb('#1f0d33'), marks: 22, size: 1.6, lift: -0.3, alpha: 0.96 },
   { color: rgb('#4a114b'), marks: 22, size: 1.35, lift: -0.2, alpha: 0.95 },
@@ -101,13 +109,18 @@ function isQuiet(scene: Scene, x: number, y: number): boolean {
   )
 }
 
+/** How big to paint, so a phone gets finer marks than a desktop. */
+function brushScale(width: number): number {
+  return clamp(width / 1440, 0.5, 1.2)
+}
+
 /* ───────── Sky ───────── */
 
-/** The sky's colour at a height, from the top of the painting (0) to the street (1). On a tall,
-    narrow screen the words sit near the top, so the sky reaches its light teal sooner there. */
+/** The sky's colour at a height, from the top of the painting (0) to the street (1). Where the
+    page stacks, the words sit near the top, so the sky reaches its light teal sooner there. */
 function skyColor(scene: Scene, position: number): Rgb {
-  const tall = scene.height > scene.width
-  return colorAt(SKY, tall ? Math.pow(clamp(position, 0, 1), 0.5) : position)
+  const stacked = scene.width < STACKED_BELOW
+  return colorAt(SKY, stacked ? Math.pow(clamp(position, 0, 1), 0.5) : position)
 }
 
 function paintSky(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
@@ -182,7 +195,7 @@ function paintTown(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): 
     }
   }
 
-  // Houses among the trees: a wall, a roof, and a window or two with the light on.
+  // Houses among the trees, dark against the last of the sky: a wall and a roof each.
   const houses = Math.round(width / (92 * scale))
   for (let index = 0; index < houses; index++) {
     const houseWidth = lerp(26, 58, random()) * scale
@@ -204,14 +217,6 @@ function paintTown(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): 
     ctx.lineTo(left + houseWidth + wobble(), base)
     ctx.closePath()
     ctx.fill()
-
-    const windows = random() < 0.75 ? 1 + Math.floor(random() * 2) : 0
-    for (let lit = 0; lit < windows; lit++) {
-      const windowX = left + houseWidth * lerp(0.2, 0.8, random())
-      const windowY = base - wallHeight * lerp(0.35, 0.7, random())
-      dab(ctx, windowX, windowY, 7 * scale, 6 * scale, 0, paint(LAMP, 0.16))
-      dab(ctx, windowX, windowY, 2.1 * scale, 2.6 * scale, 0, paint(random() < 0.3 ? LAMP_CORE : LAMP, 0.95))
-    }
   }
 }
 
@@ -239,39 +244,12 @@ function paintStreet(ctx: CanvasRenderingContext2D, scene: Scene, scale: number)
   }
 }
 
-/** The light each app screen throws on the wet street under it: short, level strokes that thin out with distance. */
-function paintWindowLight(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
-  const random = createRandom(53)
-
-  for (const lit of scene.windows) {
-    const centerX = lit.left + lit.width / 2
-    const foot = lit.top + lit.height
-    const tint = rgb(lit.tint)
-    const reach = Math.max(40, scene.height - foot)
-    for (let index = 0; index < 150; index++) {
-      const away = Math.pow(random(), 1.5)
-      const y = foot + 5 * scale + away * reach
-      const spread = lit.width * lerp(0.4, 0.7, away)
-      const x = centerX + clustered(random) * spread
-      const tone = random() < 0.5 ? LAMP : tint
-      const brightness = lerp(0.4, 0.04, away) * lerp(0.5, 1, random())
-      // Fainter where an app's name is written on the street, so the name stays easy to read.
-      const alpha = isQuiet(scene, x, y) ? brightness * 0.3 : brightness
-      const length = lerp(8, 42, random()) * scale
-      const thickness = lerp(0.9, 2.5, random()) * scale
-      dab(ctx, x, y, length, thickness, 0, paint(tone, alpha))
-    }
-    // A warm edge where the screen meets the street.
-    dab(ctx, centerX, foot + 3 * scale, lit.width * 0.5, 3.5 * scale, 0, paint(LAMP, 0.12))
-  }
-}
-
-function paintFallenPetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: number, gathered = false): void {
+/** Petals lying on the street. `gathered` draws them toward the middle, for a strip of street with no hard ends. */
+function paintFallenPetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: number, gathered: boolean): void {
   const random = createRandom(67)
   const { width, height, streetY } = scene
   const depth = height - streetY
   if (depth <= 0) return
-  const pinks = [rgb('#f69cba'), rgb('#e56798'), rgb('#ffd4df'), rgb('#c23876')]
   const petals = Math.round((width * depth) / 520)
 
   for (let index = 0; index < petals; index++) {
@@ -279,8 +257,7 @@ function paintFallenPetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: n
     const near = Math.pow(random(), 1.7)
     const y = streetY + 6 * scale + near * (depth - 8 * scale)
     const size = lerp(1.4, 5.2, near) * scale
-    const tone = pinks[Math.floor(random() * pinks.length)]
-    // On a strip of street the petals gather toward the middle, so the strip has no hard ends.
+    const tone = PETAL_PINKS[Math.floor(random() * PETAL_PINKS.length)]
     const x = gathered ? width / 2 + clustered(random) * width * 0.62 : random() * width
     const alpha = lerp(0.35, 0.85, random())
     if (isQuiet(scene, x, y)) continue
@@ -288,29 +265,97 @@ function paintFallenPetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: n
   }
 }
 
+/** The petals the wind has pushed up against the foot of each app screen: a small drift under every one. */
+function paintPetalDrifts(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
+  const random = createRandom(53)
+
+  for (const screen of scene.screens) {
+    const centerX = screen.left + screen.width / 2
+    const foot = screen.top + screen.height
+    const room = Math.max(12, Math.min(34 * scale, scene.height - foot - 4))
+    for (let index = 0; index < 46; index++) {
+      // Thick against the screen, thinning out below it.
+      const away = Math.pow(random(), 1.8)
+      const x = centerX + clustered(random) * screen.width * 0.72
+      const y = foot + 3 + away * room
+      const size = lerp(2.2, 4.6, random()) * Math.max(scale, 0.7)
+      const tone = PETAL_PINKS[Math.floor(random() * PETAL_PINKS.length)]
+      const alpha = lerp(0.55, 0.95, random())
+      if (isQuiet(scene, x, y)) continue
+      dab(ctx, x, y, size, size * 0.45, (random() - 0.5) * 0.9, paint(tone, alpha))
+    }
+  }
+}
+
+function paintLoosePetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
+  const random = createRandom(101)
+  const pinks = [rgb('#ffd4df'), rgb('#f69cba'), rgb('#e56798')]
+  const petals = Math.round(scene.width / 26)
+  for (let index = 0; index < petals; index++) {
+    const x = random() * scene.width
+    const y = lerp(0.08, 0.97, random()) * scene.streetY
+    const size = lerp(2.2, 4.8, random()) * scale
+    const turn = random() * Math.PI
+    const tone = pinks[Math.floor(random() * pinks.length)]
+    const alpha = lerp(0.55, 0.95, random())
+    if (isQuiet(scene, x, y)) continue
+    dab(ctx, x, y, size, size * 0.55, turn, paint(tone, alpha))
+  }
+}
+
 /* ───────── The canopy ───────── */
 
-function canopyBoughs(scene: Scene): Bough[] {
-  const { width, height } = scene
+/* Where each piece of the canopy grows, as fractions of the place it hangs over.
+   Over the first screen the canopy is two halves that meet in the middle of the
+   top edge, so that when they move apart the sky opens between them. */
+function canopyBoughs(width: number, height: number, part: CanopyPart): Bough[] {
   const at = (x: number, y: number): Point => ({ x: x * width, y: y * height })
-  const tall = height > width
+  const stacked = width < STACKED_BELOW
 
-  // On a tall, narrow screen the canopy stays along the top, clear of the words.
-  if (tall) {
+  // The closing bough reaches in from the right-hand edge of the page, above and beside the words.
+  if (part === 'closing') {
+    if (stacked) {
+      return [
+        { from: at(1.12, 0.2), bend: at(0.6, 0.06), to: at(0.14, 0.13), startWidth: 140, endWidth: 36, clusters: 84 },
+        { from: at(1.12, 0.1), bend: at(0.99, 0.18), to: at(0.93, 0.25), startWidth: 130, endWidth: 36, clusters: 36 },
+      ]
+    }
     return [
-      { from: at(-0.1, 0.0), bend: at(0.5, 0.045), to: at(1.1, 0.0), startWidth: 150, endWidth: 150, clusters: 120 },
+      { from: at(1.06, 0.36), bend: at(0.84, 0.16), to: at(0.68, 0.2), startWidth: 130, endWidth: 34, clusters: 100 },
+      { from: at(1.05, 0.42), bend: at(0.97, 0.62), to: at(0.93, 0.8), startWidth: 105, endWidth: 34, clusters: 44 },
+      // A twig off the main bough.
+      { from: at(0.86, 0.22), bend: at(0.74, 0.1), to: at(0.6, 0.1), startWidth: 70, endWidth: 20, clusters: 34 },
+    ]
+  }
+
+  // Where the page stacks, the canopy stays along the top, clear of the words.
+  if (stacked) {
+    if (part === 'left') {
+      return [
+        { from: at(-0.1, 0), bend: at(0.22, 0.03), to: at(0.57, 0.036), startWidth: 150, endWidth: 130, clusters: 66 },
+        { from: at(-0.1, -0.02), bend: at(0.02, 0.05), to: at(0.03, 0.125), startWidth: 150, endWidth: 40, clusters: 40 },
+      ]
+    }
+    return [
+      { from: at(1.1, 0), bend: at(0.78, 0.03), to: at(0.43, 0.036), startWidth: 150, endWidth: 130, clusters: 66 },
       { from: at(1.1, -0.02), bend: at(0.96, 0.07), to: at(0.93, 0.17), startWidth: 170, endWidth: 46, clusters: 50 },
-      { from: at(-0.1, -0.02), bend: at(0.02, 0.05), to: at(0.03, 0.125), startWidth: 150, endWidth: 40, clusters: 40 },
+    ]
+  }
+
+  if (part === 'left') {
+    return [
+      // The left half of the band along the top, behind the header.
+      { from: at(-0.05, -0.03), bend: at(0.26, -0.008), to: at(0.57, -0.015), startWidth: 118, endWidth: 104, clusters: 84 },
+      // A short bough in the top left corner.
+      { from: at(-0.05, -0.04), bend: at(0.03, 0.1), to: at(0.012, 0.3), startWidth: 150, endWidth: 26, clusters: 60 },
     ]
   }
   return [
-    // The band along the top, behind the header.
-    { from: at(-0.05, -0.03), bend: at(0.5, 0.0), to: at(1.05, -0.03), startWidth: 118, endWidth: 118, clusters: 150 },
+    // The right half of the band along the top.
+    { from: at(1.05, -0.03), bend: at(0.74, -0.008), to: at(0.43, -0.015), startWidth: 118, endWidth: 104, clusters: 84 },
     // The big bough on the right, behind the app screens.
     { from: at(1.06, -0.04), bend: at(0.9, 0.2), to: at(0.83, 0.5), startWidth: 235, endWidth: 70, clusters: 130 },
     { from: at(1.04, 0.1), bend: at(0.98, 0.34), to: at(0.97, 0.58), startWidth: 120, endWidth: 46, clusters: 46 },
-    // A short bough in the top left corner.
-    { from: at(-0.05, -0.04), bend: at(0.03, 0.1), to: at(0.012, 0.3), startWidth: 150, endWidth: 26, clusters: 60 },
     // A sprig that hangs down between the words and the screens.
     { from: at(0.4, -0.04), bend: at(0.455, 0.06), to: at(0.47, 0.165), startWidth: 105, endWidth: 26, clusters: 46 },
   ]
@@ -369,9 +414,13 @@ function paintFloret(ctx: CanvasRenderingContext2D, x: number, y: number, size: 
   dab(ctx, x, y, size * 0.26, size * 0.26, 0, paint(rgb('#a8245f'), 0.95))
 }
 
-function paintCanopy(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
-  const random = createRandom(79)
-  const boughs = canopyBoughs(scene)
+/** Paints one piece of the canopy. `width` and `height` are the size of the place it hangs over,
+    and the canvas must already be shifted so that place's top left is at 0, 0. */
+export function paintCanopy(ctx: CanvasRenderingContext2D, width: number, height: number, part: CanopyPart): void {
+  const seeds: Record<CanopyPart, number> = { left: 79, right: 83, closing: 89 }
+  const random = createRandom(seeds[part])
+  const scale = brushScale(width)
+  const boughs = canopyBoughs(width, height, part)
   const clusterLists = boughs.map((bough) => clustersAlong(bough, random, scale))
 
   BLOSSOM_LAYERS.forEach((layer, layerIndex) => {
@@ -404,133 +453,40 @@ function paintCanopy(ctx: CanvasRenderingContext2D, scene: Scene, scale: number)
     }
   }
 
-  // The top of the canopy is in shade against the night, which is also what the header's words sit on.
-  const shadeDepth = 140 * scale
-  const shade = ctx.createLinearGradient(0, 0, 0, shadeDepth)
-  shade.addColorStop(0, paint(CANOPY_SHADE, 0.84))
-  shade.addColorStop(0.45, paint(CANOPY_SHADE, 0.42))
-  shade.addColorStop(1, paint(CANOPY_SHADE, 0))
-  ctx.fillStyle = shade
-  ctx.fillRect(0, 0, scene.width, shadeDepth)
-}
-
-/* ───────── String lights and loose petals ───────── */
-
-type Strand = { from: Point; bend: Point; to: Point }
-
-/** Where each bulb hangs along the strand. */
-function bulbPoints(strand: Strand, scale: number): Point[] {
-  const span = strand.to.x - strand.from.x
-  const count = Math.max(6, Math.round(span / (58 * scale)))
-  const points: Point[] = []
-  for (let index = 1; index < count; index++) {
-    const onWire = pointOnCurve(strand.from, strand.bend, strand.to, index / count)
-    points.push({ x: onWire.x, y: onWire.y + 7 * scale })
-  }
-  return points
-}
-
-/** Where the strand of lights hangs: across the top of the app screens, a little above the tallest. */
-function strandCurve(scene: Scene, scale: number): Strand | null {
-  if (scene.windows.length === 0) return null
-  const leftmost = Math.min(...scene.windows.map((lit) => lit.left))
-  const highest = Math.min(...scene.windows.map((lit) => lit.top))
-  const lowestPoint = highest - 30 * scale
-  const tall = scene.height > scene.width
-  // On a wide screen it hangs from the sprig beside the words; on a narrow one, from edge to edge.
-  const from = tall
-    ? { x: -20, y: lowestPoint - 44 * scale }
-    : { x: Math.min(leftmost - 60 * scale, scene.width * 0.455), y: Math.min(scene.height * 0.12, lowestPoint - 60 * scale) }
-  const to = { x: scene.width + 20, y: lowestPoint - (tall ? 60 : 110) * scale }
-  // The curve's lowest point sits half way: solve for the bend that puts it there.
-  const bend = { x: lerp(from.x, to.x, 0.5), y: 2 * lowestPoint - (from.y + to.y) / 2 }
-  return { from, bend, to }
-}
-
-function paintStringLights(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
-  const random = createRandom(97)
-  const strand = strandCurve(scene, scale)
-  if (!strand) return
-
-  ctx.strokeStyle = paint(rgb('#150f2c'), 0.9)
-  ctx.lineWidth = 1.3 * scale
-  ctx.beginPath()
-  ctx.moveTo(strand.from.x, strand.from.y)
-  ctx.quadraticCurveTo(strand.bend.x, strand.bend.y, strand.to.x, strand.to.y)
-  ctx.stroke()
-
-  for (const bulb of bulbPoints(strand, scale)) {
-    const glow = lerp(15, 24, random()) * scale
-
-    const halo = ctx.createRadialGradient(bulb.x, bulb.y, 0, bulb.x, bulb.y, glow)
-    halo.addColorStop(0, paint(LAMP, 0.5))
-    halo.addColorStop(0.45, paint(LAMP, 0.16))
-    halo.addColorStop(1, paint(LAMP, 0))
-    ctx.fillStyle = halo
-    ctx.beginPath()
-    ctx.arc(bulb.x, bulb.y, glow, 0, Math.PI * 2)
-    ctx.fill()
-
-    dab(ctx, bulb.x, bulb.y, 3.8 * scale, 4.6 * scale, 0, paint(LAMP, 0.98))
-    dab(ctx, bulb.x - 0.6 * scale, bulb.y - 0.8 * scale, 2 * scale, 2.6 * scale, 0, paint(LAMP_CORE, 0.98))
+  // Over the first screen the top of the canopy is in shade against the night, which is also what the
+  // header's words sit on. The shade goes only where blossom is already painted, not on the clear sky.
+  if (part !== 'closing') {
+    const shadeDepth = 140 * scale
+    const shade = ctx.createLinearGradient(0, 0, 0, shadeDepth)
+    shade.addColorStop(0, paint(CANOPY_SHADE, 0.84))
+    shade.addColorStop(0.45, paint(CANOPY_SHADE, 0.42))
+    shade.addColorStop(1, paint(CANOPY_SHADE, 0))
+    ctx.globalCompositeOperation = 'source-atop'
+    ctx.fillStyle = shade
+    // From well above the top edge, so the blossom that hangs past the edge is shaded too.
+    ctx.fillRect(-width, -shadeDepth, width * 3, shadeDepth * 2)
+    ctx.globalCompositeOperation = 'source-over'
   }
 }
 
-/** The string lights again, faintly, on the wet street under them. */
-function paintStringLightsOnStreet(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
-  const random = createRandom(109)
-  const strand = strandCurve(scene, scale)
-  const depth = scene.height - scene.streetY
-  if (!strand || depth <= 0) return
+/* ───────── The layers that stay still ───────── */
 
-  for (const bulb of bulbPoints(strand, scale)) {
-    for (let index = 0; index < 5; index++) {
-      const y = scene.streetY + 10 * scale + random() * depth * 0.8
-      const x = bulb.x + clustered(random) * 16 * scale
-      const length = lerp(5, 16, random()) * scale
-      const thickness = lerp(0.8, 1.7, random()) * scale
-      dab(ctx, x, y, length, thickness, 0, paint(LAMP, lerp(0.07, 0.2, random())))
-    }
-  }
-}
-
-function paintLoosePetals(ctx: CanvasRenderingContext2D, scene: Scene, scale: number): void {
-  const random = createRandom(101)
-  const pinks = [rgb('#ffd4df'), rgb('#f69cba'), rgb('#e56798')]
-  const petals = Math.round(scene.width / 26)
-  for (let index = 0; index < petals; index++) {
-    const x = random() * scene.width
-    const y = lerp(0.08, 0.97, random()) * scene.streetY
-    const size = lerp(2.2, 4.8, random()) * scale
-    const turn = random() * Math.PI
-    const tone = pinks[Math.floor(random() * pinks.length)]
-    const alpha = lerp(0.55, 0.95, random())
-    if (isQuiet(scene, x, y)) continue
-    dab(ctx, x, y, size, size * 0.55, turn, paint(tone, alpha))
-  }
-}
-
-/** Paints only what lies on the street: the light under the app screens and the fallen petals,
-    on a clear ground. For the rows of screens further down the page, which stand on the page's own dark. */
+/** Paints only what lies on the street, on a clear ground: the fallen petals, and the drift at the foot
+    of each app screen. For the rows of screens further down the page, which stand on the page's own dark. */
 export function paintStreetOnly(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const scale = clamp(scene.width / 720, 0.55, 1)
-  ctx.clearRect(0, 0, scene.width, scene.height)
-  paintWindowLight(ctx, scene, scale)
   paintFallenPetals(ctx, scene, scale, true)
+  paintPetalDrifts(ctx, scene, scale)
 }
 
-/** Paints the whole scene. The canvas must already be sized, and scaled so one unit is one CSS pixel. */
-export function paintDusk(ctx: CanvasRenderingContext2D, scene: Scene): void {
-  const scale = clamp(scene.width / 1440, 0.5, 1.2)
-  ctx.clearRect(0, 0, scene.width, scene.height)
+/** Paints the first screen's still layer: sky, far town, street and petals. The canopy goes on its own canvases. */
+export function paintSkyAndStreet(ctx: CanvasRenderingContext2D, scene: Scene): void {
+  const scale = brushScale(scene.width)
   paintSky(ctx, scene, scale)
   paintClouds(ctx, scene, scale)
   paintTown(ctx, scene, scale)
   paintStreet(ctx, scene, scale)
-  paintStringLightsOnStreet(ctx, scene, scale)
-  paintFallenPetals(ctx, scene, scale)
-  paintWindowLight(ctx, scene, scale)
-  paintCanopy(ctx, scene, scale)
-  paintStringLights(ctx, scene, scale)
+  paintFallenPetals(ctx, scene, scale, false)
+  paintPetalDrifts(ctx, scene, scale)
   paintLoosePetals(ctx, scene, scale)
 }
