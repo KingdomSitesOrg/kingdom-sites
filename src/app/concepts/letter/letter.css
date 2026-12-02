@@ -1,0 +1,443 @@
+/* The Letter concept (/concepts/letter): the home page as a short letter from
+   Thomas, with his apps enclosed. Warm paper, black ink, one pen blue.
+   Everything here is scoped to .lt, so nothing leaks into the live site.
+   Phone first; from 1240px the letter is a sheet on a desk with the prints
+   laid beside it. */
+
+.lt {
+  --desk: #ebe5d8;
+  --paper: #fbf8f2;
+  --ink: #1c1a16;
+  --faded: #6b665b;
+  --rule: #d8d1c2;
+  --pen: #1d3fb8;
+  --pen-dark: #152f8c;
+  --orange: #f2581c;
+  --blue: #2a5cff;
+  --serif: var(--font-letter-serif), 'Iowan Old Style', Georgia, serif;
+  --hand: var(--font-letter-pen), 'Bradley Hand', cursive;
+  --mono: var(--font-geist-mono), ui-monospace, 'SF Mono', monospace;
+  --edge: 22px;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The browser's own edges (overscroll, iOS bars) take the page's colour. */
+html:has(.lt) {
+  background: #fbf8f2;
+}
+
+.lt a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lt i {
+  font-style: normal;
+}
+
+.lt ::selection {
+  background: var(--pen);
+  color: var(--paper);
+}
+
+.lt :focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 4px;
+}
+
+/* ───────── The letterhead ───────── */
+
+.lt-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px var(--edge);
+  border-bottom: 1px solid var(--rule);
+}
+
+.lt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+}
+
+/* The studio's four-tile mark. */
+.lt-mark {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.lt-mark i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+}
+.lt-mark i:nth-child(1) { left: 0; top: 0; background: var(--orange); }
+.lt-mark i:nth-child(2) { left: 9px; top: 0; background: var(--ink); }
+.lt-mark i:nth-child(3) { left: 9px; top: 9px; background: var(--blue); }
+.lt-mark i:nth-child(4) { left: 0; top: 9px; background: #a9a497; }
+
+.lt-brand-name {
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.lt-nav {
+  display: none;
+  gap: 28px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faded);
+}
+.lt-nav a {
+  transition: color 140ms ease;
+}
+@media (hover: hover) {
+  .lt-nav a:hover { color: var(--ink); }
+}
+
+/* The one button, in the pen's blue. */
+.lt-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 24px 16px;
+  background: var(--pen);
+  color: var(--paper) !important;
+  border-radius: 2px;
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+.lt-talk span {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+@media (hover: hover) {
+  .lt-talk:hover { background: var(--pen-dark); }
+  .lt-talk:hover span { transform: translateX(4px); }
+}
+.lt-talk.is-small {
+  padding: 9px 15px 10px;
+  font-size: 15.5px;
+}
+
+/* ───────── The letter ───────── */
+
+.lt-sheet {
+  display: grid;
+  padding: 34px var(--edge) 56px;
+}
+
+.lt-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faded);
+}
+.lt-from span + span::before {
+  content: '·';
+  margin-right: 18px;
+}
+
+.lt-re {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lt-h1 {
+  margin-top: 30px;
+  font-weight: 500;
+  font-size: clamp(2.45rem, 11vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+/* "custom apps." is underlined by hand. */
+.lt-h1 em {
+  font-style: italic;
+  white-space: nowrap;
+  padding-bottom: 0.1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C48 4 96 11 150 7S252 4 297 8' fill='none' stroke='%231d3fb8' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 0.2em;
+}
+
+.lt-p {
+  margin-top: 20px;
+  max-width: 33em;
+  font-size: 19px;
+  line-height: 1.58;
+}
+.lt-p a,
+.lt-ps a {
+  color: var(--pen);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lt-rest .lt-talk {
+  margin-top: 30px;
+}
+
+.lt-signature {
+  margin-top: 46px;
+  font-family: var(--hand);
+  font-size: 74px;
+  line-height: 0.9;
+  color: var(--pen);
+  transform: rotate(-4deg);
+  transform-origin: left center;
+}
+
+.lt-signed-by {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faded);
+}
+
+.lt-ps {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: #34312b;
+}
+.lt-signed-by + .lt-ps {
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+}
+.lt-ps-mark {
+  margin-right: 4px;
+  font-family: var(--hand);
+  font-size: 28px;
+  line-height: 0.6;
+  color: var(--pen);
+}
+
+/* ───────── What is enclosed ───────── */
+
+.lt-enclosed {
+  margin: 38px 0 14px;
+}
+
+.lt-enclosed-label {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faded);
+}
+
+/* The three app screens, laid down like prints: each a little off square. */
+.lt-prints {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 26px;
+  list-style: none;
+}
+.lt-print {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.lt-print:nth-child(1) { transform: rotate(-2.4deg); }
+.lt-print:nth-child(2) { transform: rotate(1.6deg) translateY(16px); }
+.lt-print:nth-child(3) { transform: rotate(-0.8deg) translateY(4px); }
+.lt-print a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lt-print-shot {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(28, 26, 22, 0.16);
+  border-radius: 11% / 5%;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(60, 45, 20, 0.1), 0 20px 34px -22px rgba(60, 45, 20, 0.6);
+  transition: transform 200ms ease;
+}
+.lt-print-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) {
+  .lt-print a:hover .lt-print-shot { transform: translateY(-5px); }
+}
+
+.lt-pen-arrow {
+  width: 22px;
+  height: 27px;
+  margin-top: 12px;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lt-print-name {
+  margin-top: 2px;
+  font-family: var(--hand);
+  font-size: 27px;
+  line-height: 1;
+  color: var(--pen);
+}
+.lt-print-note {
+  margin-top: 3px;
+  font-family: var(--hand);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--pen);
+  opacity: 0.86;
+}
+
+/* A snapshot, like a print from a photo lab: white edge, name underneath. */
+.lt-snapshot {
+  width: 168px;
+  margin: 44px 8px 0 auto;
+  padding: 7px 7px 0;
+  background: #fff;
+  border: 1px solid rgba(28, 26, 22, 0.1);
+  box-shadow: 0 1px 1px rgba(60, 45, 20, 0.1), 0 20px 34px -22px rgba(60, 45, 20, 0.6);
+  transform: rotate(2.6deg);
+}
+.lt-snapshot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4.5;
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+.lt-snapshot figcaption {
+  padding: 6px 0 7px;
+  font-family: var(--hand);
+  font-size: 21px;
+  line-height: 1;
+  text-align: center;
+  color: #3a372f;
+}
+
+/* ───────── Footer ───────── */
+
+.lt-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px var(--edge) 30px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--faded);
+}
+.lt-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.lt-foot a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-talk, .lt-talk span, .lt-print-shot { transition: none; }
+}
+
+/* ───────── Wider screens ───────── */
+
+@media (min-width: 640px) {
+  .lt { --edge: max(40px, calc((100vw - 760px) / 2)); }
+  .lt-nav { display: flex; }
+  .lt-prints { gap: 22px; max-width: 560px; }
+  .lt-print-name { font-size: 31px; }
+  .lt-print-note { font-size: 23px; }
+  .lt-snapshot { margin-right: 40px; }
+  .lt-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+}
+
+/* A sheet of paper on a desk, with the prints laid beside it. */
+@media (min-width: 1240px) {
+  .lt {
+    --edge: max(40px, calc((100vw - 1320px) / 2));
+    background: var(--desk);
+  }
+  html:has(.lt) { background: #ebe5d8; }
+
+  .lt-head { padding: 20px var(--edge); border-bottom: 0; }
+  .lt-brand-name { font-size: 21px; }
+
+  .lt-sheet {
+    grid-template-columns: minmax(0, clamp(640px, 50vw, 720px)) minmax(0, 1fr);
+    column-gap: clamp(40px, 5.4vw, 84px);
+    align-items: start;
+    padding: 14px var(--edge) 96px;
+  }
+
+  /* The sheet itself: the two halves of the letter share one piece of paper. */
+  .lt-opening,
+  .lt-rest {
+    grid-column: 1;
+    padding: 0 clamp(40px, 5vw, 76px);
+    background: var(--paper);
+    border: 1px solid rgba(28, 26, 22, 0.08);
+  }
+  .lt-opening {
+    padding-top: 62px;
+    border-bottom: 0;
+  }
+  .lt-rest {
+    padding-bottom: 68px;
+    border-top: 0;
+    box-shadow: 0 34px 60px -44px rgba(60, 45, 20, 0.5);
+  }
+
+  .lt-h1 { margin-top: 44px; font-size: clamp(3.3rem, 4.9vw, 4.4rem); }
+  .lt-p { margin-top: 24px; font-size: 21px; }
+  .lt-rest .lt-talk { margin-top: 36px; }
+  .lt-ps { font-size: 18.5px; }
+
+  .lt-enclosed {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 26px;
+    margin: 0;
+    padding-top: 62px;
+  }
+  .lt-prints { max-width: none; gap: clamp(14px, 1.8vw, 26px); margin-top: 34px; }
+  .lt-snapshot { width: 190px; margin: 52px 6% 0 auto; }
+}

@@ -1,0 +1,794 @@
+/* The Blossom concept (/concepts/blossom): the home page on a street at dusk.
+   Blossom pinks overhead, a teal sky, a dark indigo street, and one amber
+   for the button. Everything here is scoped to .bl, so nothing leaks into
+   the live site. Phone first; the desktop layout starts at 960px.
+
+   How the page is layered, back to front (all inside .bl):
+     1. the page's own dark ground
+     2. the first screen's painting: sky and street, then the two canopy halves
+     3. the falling petals, fixed to the screen
+     4. the words and the app screens
+   The petals and the canopy are always behind the words and the screens. */
+
+.bl {
+  --night: #100f28;
+  --street: #17153f;
+  --ink: #15123a;
+  --plum: #27103c;
+  --rose: #c23876;
+  --pink: #f69cba;
+  --petal: #ffd4df;
+  --amber: #ffb45c;
+  --amber-light: #ffc988;
+  --cream: #fbf1e3;
+  --haze: #c9c1e6;
+  --rule: rgba(255, 212, 223, 0.16);
+  --serif: var(--font-blossom-serif), 'Iowan Old Style', Georgia, serif;
+  --sans: var(--font-blossom-sans), system-ui, -apple-system, sans-serif;
+  --edge: max(6.5vw, 22px);
+  position: relative;
+  /* Keeps the layers above in this order, and behind nothing else on the site. */
+  isolation: isolate;
+  /* Night, warming to plum at the foot of the page, under the closing section. */
+  background:
+    linear-gradient(to top, #27103c 0, #27103c 90px, #1a1444 420px, rgba(16, 15, 40, 0) 800px) no-repeat bottom / 100% 800px,
+    var(--night);
+  color: var(--cream);
+  font-family: var(--sans);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The browser's own edges (overscroll, iOS bars) take the page's colours. */
+html:has(.bl) {
+  background: linear-gradient(to bottom, #27103c 50%, #100f28 50%) fixed;
+}
+
+/* A fine grain over the whole page, like the tooth of painted paper. Desktop
+   only: blending it over a moving page is more than a phone should be asked to do. */
+.bl::after {
+  content: '';
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bl a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl i {
+  font-style: normal;
+}
+
+.bl ::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.bl :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+
+.bl-nowrap {
+  white-space: nowrap;
+}
+
+/* ───────── Header ───────── */
+
+.bl-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 64px;
+  padding: 0 var(--edge);
+}
+
+.bl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+}
+
+/* The studio's four-tile mark, in the evening's colours. */
+.bl-mark {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.bl-mark i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+}
+.bl-mark i:nth-child(1) { left: 0; top: 0; background: var(--amber); }
+.bl-mark i:nth-child(2) { left: 10px; top: 0; background: var(--cream); }
+.bl-mark i:nth-child(3) { left: 10px; top: 10px; background: #4fbdc1; }
+.bl-mark i:nth-child(4) { left: 0; top: 10px; background: var(--pink); }
+
+.bl-brand-name {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.bl-brand-by {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--petal);
+}
+
+.bl-nav {
+  display: none;
+  gap: 30px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.bl-nav a {
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms ease;
+}
+@media (hover: hover) {
+  .bl-nav a:hover { border-bottom-color: var(--petal); }
+}
+
+.bl-header-talk {
+  padding: 9px 14px;
+  border: 1px solid rgba(251, 241, 227, 0.7);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) {
+  .bl-header-talk:hover { background: var(--cream); color: var(--plum); }
+}
+
+/* ───────── The first screen ───────── */
+
+.bl-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  padding: 148px var(--edge) 36px;
+}
+/* What shows until the painting arrives: the same sky, flat. */
+.bl-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background: linear-gradient(to bottom, #1b1950 0%, #22407c 12%, #2b86a8 26%, #4fbdc1 42%, #93dccd 70%, #17153f 71%, #100f28 100%);
+}
+
+/* A still layer of the painting (DuskPainting.tsx). */
+.bl-painting {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.bl-painting.is-painted {
+  opacity: 1;
+}
+.bl-hero > .bl-painting {
+  z-index: -4;
+}
+
+/* A piece of the canopy (BlossomCanopy.tsx). The script sizes and places its
+   box, and moves it as the page scrolls; the sway inside it is the animation below. */
+.bl-canopy {
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  will-change: transform;
+  /* Each piece turns about the top corner it hangs from. */
+  transform-origin: 100% 0;
+}
+.bl-canopy.is-left {
+  transform-origin: 0 0;
+}
+.bl-canopy.is-closing {
+  z-index: -1;
+}
+.bl-canopy.is-painted {
+  opacity: 1;
+}
+/* Over the first screen, with motion allowed, the canopy stays overhead while it parts. */
+.bl-canopy.is-overhead {
+  position: fixed;
+}
+/* Put away while its section is off screen. */
+.bl-canopy.is-resting {
+  visibility: hidden;
+}
+
+.bl-canopy-sway {
+  width: 100%;
+  height: 100%;
+  transform-origin: inherit;
+  animation: bl-sway 9.5s ease-in-out infinite alternate;
+}
+.bl-canopy.is-right .bl-canopy-sway {
+  animation-duration: 12s;
+  animation-delay: -4s;
+  animation-direction: alternate-reverse;
+}
+.bl-canopy.is-closing .bl-canopy-sway {
+  animation-duration: 10.5s;
+  animation-delay: -2s;
+}
+/* Off screen, the sway stops. */
+.bl-canopy.is-resting .bl-canopy-sway {
+  animation-play-state: paused;
+}
+.bl-canopy canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Half a degree each way: the far end of a bough moves about a finger's width. */
+@keyframes bl-sway {
+  from { transform: rotate(-0.45deg); }
+  to { transform: rotate(0.55deg); }
+}
+
+/* The petals falling down the whole page (FallingPetals.tsx): fixed to the
+   screen, behind the words and the app screens. Hidden until the script moves them. */
+.bl-petal-fall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bl-petal-fall.is-live {
+  display: block;
+}
+.bl-petal-fall i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 80% 20% 80% 20%;
+  will-change: transform;
+}
+/* Fewer of them on a phone. */
+@media (max-width: 639px) {
+  .bl-petal-fall i:nth-child(n + 9) { display: none; }
+}
+
+/* Petals resting on the line above a section (PetalRest.tsx). While they wait
+   they are lifted off the line and unseen; then they float down onto it. */
+.bl-rest {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0;
+  pointer-events: none;
+}
+.bl-rest i {
+  position: absolute;
+  left: var(--across);
+  top: 0;
+  width: var(--width);
+  height: calc(var(--width) * 0.6);
+  margin-top: calc(var(--width) * -0.42);
+  border-radius: 80% 20% 80% 20%;
+  transform: rotate(var(--lie));
+  transition: transform 1300ms cubic-bezier(0.22, 0.7, 0.2, 1) var(--wait), opacity 500ms ease var(--wait);
+}
+.bl-rest.is-waiting i {
+  opacity: 0;
+  transform: translate3d(var(--drift-from), -56px, 0) rotate(calc(var(--lie) - 160deg));
+}
+
+.bl-hero-copy {
+  max-width: 600px;
+  color: var(--ink);
+}
+
+.bl-h1 {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.7rem, 12.2vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.bl-lede {
+  margin-top: 18px;
+  max-width: 31em;
+  font-size: 16.5px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+/* The one button, in the page's one amber. */
+.bl-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 15px 22px 16px;
+  background: var(--amber);
+  color: #1d0f2e !important;
+  border-radius: 4px;
+  box-shadow: inset 0 -3px 0 rgba(150, 62, 8, 0.38), 0 10px 22px -12px rgba(16, 15, 40, 0.75);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.005em;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.bl-talk span {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+@media (hover: hover) {
+  .bl-talk:hover { background: var(--amber-light); transform: translateY(-1px); }
+  .bl-talk:hover span { transform: translateX(4px); }
+}
+.bl-talk:active {
+  transform: translateY(2px);
+}
+
+.bl-quote-line {
+  margin-top: 16px;
+  max-width: 30em;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+/* The app screens, standing in a row on the street. */
+.bl-street {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.bl-street-app {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.bl-street-app.is-tall {
+  flex-grow: 1.16;
+}
+.bl-street-app a {
+  display: flex;
+  flex-direction: column;
+}
+
+.bl-screen {
+  display: block;
+  overflow: hidden;
+  border: 4px solid #0c0a20;
+  border-radius: 14% / 6.5%;
+  background: #0c0a20;
+  outline: 1px solid rgba(255, 224, 178, 0.34);
+  outline-offset: 0;
+  transition: transform 220ms ease;
+}
+.bl-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11.5% / 5.3%;
+}
+@media (hover: hover) {
+  .bl-street-app a:hover .bl-screen { transform: translateY(-6px); }
+}
+
+.bl-street-words {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+.bl-street-name {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: var(--cream);
+}
+.bl-street-kind {
+  /* Every caption is the same height, so the screens all stand on one line. */
+  min-height: 4.4em;
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--haze);
+}
+
+/* For a visitor who has asked for less motion: the painting, still. (The
+   scripts check the same setting and never start.) */
+@media (prefers-reduced-motion: reduce) {
+  .bl-canopy-sway { animation: none; }
+  .bl-rest i, .bl-screen, .bl-talk, .bl-talk span { transition: none; }
+}
+
+/* ───────── Shared pieces below the first screen ───────── */
+
+.bl-h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2rem, 7.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.008em;
+}
+
+.bl-head-sub {
+  margin-top: 14px;
+  max-width: 34em;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--haze);
+}
+
+.bl-link {
+  display: inline-flex;
+  gap: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--amber);
+  color: var(--amber-light) !important;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bl-link span {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+@media (hover: hover) {
+  .bl-link:hover span { transform: translateX(4px); }
+}
+
+/* ───────── The apps ───────── */
+
+.bl-work {
+  padding: 84px var(--edge) 30px;
+}
+
+.bl-app {
+  position: relative;
+  display: grid;
+  gap: 30px;
+  margin-top: 56px;
+  padding-top: 44px;
+  border-top: 1px solid var(--rule);
+}
+
+.bl-app-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.bl-app-status {
+  position: relative;
+  padding-left: 16px;
+  color: var(--amber-light);
+}
+/* A petal beside what is live. */
+.bl-app-status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 6px;
+  margin-top: -4px;
+  border-radius: 80% 20% 80% 20%;
+  background: var(--pink);
+  transform: rotate(-24deg);
+}
+
+.bl-app-name {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 9vw, 3.3rem);
+  line-height: 1.05;
+}
+
+.bl-app-line {
+  margin-top: 14px;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #e4dcf2;
+}
+
+.bl-partner {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--haze);
+}
+.bl-partner a {
+  border-bottom: 1px solid rgba(201, 193, 230, 0.5);
+}
+
+.bl-app-words .bl-link {
+  margin-top: 22px;
+}
+
+/* An app's screens stand in a row on their own strip of street; the painting
+   behind them scatters petals on the ground and gathers a drift at their feet. */
+.bl-app-shots {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 58px;
+}
+.bl-app-shots .bl-painting {
+  inset: 0 -70px;
+  width: calc(100% + 140px);
+}
+.bl-app-shots .bl-screen {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The middle screen is the tallest, like rooflines along a street. */
+.bl-app-shots .bl-screen.is-tall {
+  flex-grow: 1.15;
+}
+
+.bl-more {
+  position: relative;
+  margin-top: 64px;
+  padding-top: 30px;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--haze);
+}
+.bl-more .bl-link {
+  margin-left: 6px;
+}
+
+/* ───────── How it starts ───────── */
+
+.bl-start {
+  display: grid;
+  gap: 44px;
+  padding: 84px var(--edge) 40px;
+}
+
+.bl-photo {
+  position: relative;
+  max-width: 420px;
+}
+.bl-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4.6;
+  object-fit: cover;
+  object-position: 50% 42%;
+  border-radius: 3px;
+  outline: 1px solid rgba(255, 224, 178, 0.3);
+  outline-offset: 7px;
+}
+.bl-photo figcaption {
+  margin-top: 20px;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--haze);
+}
+
+/* The three steps grow along one thin branch, each from its own blossom. */
+.bl-steps {
+  position: relative;
+  margin-top: 34px;
+  padding-left: 38px;
+  list-style: none;
+}
+.bl-steps::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 2px;
+  background: #43305f;
+}
+.bl-steps li {
+  position: relative;
+  padding-bottom: 26px;
+}
+.bl-steps li::before {
+  content: '';
+  position: absolute;
+  left: -39px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%23f69cba'%3E%3Cellipse cy='-5' rx='3.4' ry='4.6'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(72)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(144)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(216)'/%3E%3Cellipse cy='-5' rx='3.4' ry='4.6' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2.2' fill='%23a8245f'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.bl-steps h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.bl-steps p {
+  margin-top: 5px;
+  max-width: 32em;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--haze);
+}
+
+.bl-maker {
+  margin-top: 14px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+  max-width: 34em;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: #e4dcf2;
+}
+.bl-maker .bl-link {
+  margin-left: 6px;
+}
+
+/* ───────── The close ───────── */
+
+/* A last bough of blossom hangs over it, and petals lie along its foot. Its
+   warm ground is the page's own (see .bl), so the falling petals show here too. */
+.bl-close {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 60px;
+  padding: 170px var(--edge) 96px;
+}
+
+.bl-close-title {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 11vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+}
+
+.bl-close-line {
+  margin-top: 18px;
+  max-width: 30em;
+  font-size: 17.5px;
+  line-height: 1.6;
+  color: #e4dcf2;
+}
+
+.bl-close .bl-talk {
+  margin-top: 30px;
+}
+
+/* ───────── Footer ───────── */
+
+.bl-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px var(--edge) 34px;
+  background: #27103c;
+  border-top: 1px solid rgba(255, 212, 223, 0.14);
+  font-size: 13px;
+  color: var(--petal);
+}
+.bl-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.bl-foot a {
+  border-bottom: 1px solid rgba(255, 212, 223, 0.4);
+}
+
+/* ───────── Wider screens ───────── */
+
+@media (min-width: 640px) {
+  .bl-street { gap: 22px; max-width: 620px; }
+  .bl-street-name { font-size: 18px; }
+  .bl-street-kind { font-size: 13px; min-height: 3.2em; }
+  .bl-app-shots { gap: 20px; max-width: 640px; }
+  .bl-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+}
+
+@media (min-width: 960px) {
+  .bl::after { display: block; }
+
+  .bl-header { height: 84px; gap: 34px; }
+  .bl-nav { display: flex; }
+  .bl-brand-name { font-size: 19px; }
+  .bl-header-talk { padding: 10px 16px; font-size: 14px; }
+
+  .bl-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    gap: 40px;
+    /* Tall enough that the words always end above the far town, even on a short screen. */
+    min-height: max(100svh, 830px);
+    padding: 0 var(--edge);
+  }
+  .bl-hero-copy {
+    align-self: start;
+    padding-top: clamp(158px, 23vh, 250px);
+  }
+  .bl-h1 { font-size: clamp(3.5rem, 5.5vw, 5.4rem); }
+  .bl-lede { margin-top: 24px; font-size: 19px; }
+  .bl-talk { margin-top: 32px; padding: 17px 26px 18px; font-size: 17px; }
+  .bl-quote-line { margin-top: 20px; font-size: 14.5px; }
+
+  .bl-street {
+    align-self: end;
+    justify-content: flex-end;
+    max-width: none;
+    gap: clamp(18px, 2.1vw, 34px);
+    margin: 0;
+    padding-bottom: 34px;
+  }
+  .bl-street-app { flex: 0 1 clamp(150px, 13.6vw, 215px); }
+  .bl-street-app.is-tall { flex: 0 1 clamp(176px, 16vw, 252px); }
+  .bl-street-words { margin-top: 26px; }
+  .bl-street-name { font-size: 21px; }
+  .bl-street-kind { margin-top: 6px; font-size: 13.5px; min-height: 4.4em; }
+
+  .bl-work { padding: 130px var(--edge) 40px; }
+  .bl-app {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 72px;
+    margin-top: 72px;
+    padding-top: 72px;
+  }
+  /* Every other app swaps sides. */
+  .bl-app:nth-of-type(even) .bl-app-words { order: 2; }
+  .bl-app-shots { max-width: none; gap: 24px; padding-bottom: 66px; }
+  .bl-app-line { font-size: 18.5px; }
+
+  .bl-start {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    align-items: start;
+    gap: 88px;
+    padding: 150px var(--edge) 60px;
+  }
+  .bl-steps h3 { font-size: 25px; }
+
+  .bl-close { padding: 190px var(--edge) 130px; }
+}

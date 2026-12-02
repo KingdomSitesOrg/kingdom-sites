@@ -1,0 +1,874 @@
+/* The Inlay concept (/concepts/inlay): the mural by day. A tiled wall in
+   daylight with the app screens set into it. The mural's own ink, off-white,
+   orange and blue, and its three typefaces. Everything here is scoped to .in,
+   so nothing leaks into the live site. Phone first; the wall is redrawn with
+   more columns at 640px and again at 1100px. */
+
+.in {
+  --ink: #0a0c12;
+  --ink-2: #14161d;
+  --page: #efede6;
+  --paper: #f7f5f0;
+  --grout: #d3d1ca;
+  --stone: #6b6f78;
+  --body: #454953;
+  --mist: #b9bdc8;
+  --orange: #f2581c;
+  --blue: #2a5cff;
+  --display: var(--font-unbounded), 'Arial Black', system-ui, sans-serif;
+  --sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, 'SF Mono', monospace;
+  --edge: 20px;
+  --header: 58px;
+  background: var(--page);
+  color: var(--ink-2);
+  font-family: var(--sans);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The browser's own edges (overscroll, iOS bars) are ink, like the header and footer. */
+html:has(.in) {
+  background: #0a0c12;
+}
+
+.in a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.in i {
+  font-style: normal;
+}
+
+.in ::selection {
+  background: var(--orange);
+  color: var(--ink);
+}
+
+.in :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.in-nowrap {
+  white-space: nowrap;
+}
+
+.in-wide-only {
+  display: none;
+}
+
+.in-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ───────── Header ───────── */
+
+.in-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--header);
+  padding: 0 var(--edge);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.in-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-right: auto;
+}
+
+/* The four-tile mark. On hover each tile steps round to the next corner. */
+.in-mark {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.in-mark i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  transition: transform 180ms steps(2, end);
+}
+.in-mark i:nth-child(1) { left: 0; top: 0; background: var(--orange); }
+.in-mark i:nth-child(2) { left: 9px; top: 0; background: var(--paper); }
+.in-mark i:nth-child(3) { left: 9px; top: 9px; background: var(--blue); }
+.in-mark i:nth-child(4) { left: 0; top: 9px; background: #8e929a; }
+@media (hover: hover) {
+  .in-brand:hover .in-mark i:nth-child(1) { transform: translate(9px, 0); }
+  .in-brand:hover .in-mark i:nth-child(2) { transform: translate(0, 9px); }
+  .in-brand:hover .in-mark i:nth-child(3) { transform: translate(-9px, 0); }
+  .in-brand:hover .in-mark i:nth-child(4) { transform: translate(0, -9px); }
+}
+
+.in-brand-name {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.in-brand-by {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--mist);
+}
+
+.in-nav {
+  display: none;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.in-nav a {
+  padding: 10px 12px;
+  color: var(--mist);
+  transition: color 80ms steps(1), background-color 80ms steps(1);
+}
+@media (hover: hover) {
+  .in-nav a:hover { color: var(--ink); background: var(--paper); }
+}
+
+.in-header-talk {
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink) !important;
+  box-shadow: 3px 3px 0 var(--orange);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+@media (hover: hover) {
+  .in-header-talk:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--orange); }
+}
+.in-header-talk:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--orange);
+}
+
+/* ───────── The wall ───────── */
+
+.in-wall {
+  position: relative;
+  overflow: hidden;
+  background: var(--page);
+  border-bottom: 2px solid var(--ink);
+}
+
+/* The wall's width is the measure for a tile: see --tile below. */
+.in-wall-inner {
+  position: relative;
+  container-type: inline-size;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+/* One tile's width: the wall's width shared between its columns. */
+.in-copy,
+.in-board {
+  --columns: 14;
+  --rows: 33;
+  --screen-columns: 5;
+  --screen-rows: 11;
+  --tile: calc(100cqw / var(--columns));
+}
+
+/* On a phone the words sit on a plain plastered panel above the tiles. */
+.in-copy {
+  position: relative;
+  z-index: 2;
+  padding: 38px var(--edge) 40px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--grout);
+}
+
+.in-h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 14.6vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* The full stop is a tile. */
+.in-stop {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.07em;
+  background: var(--orange);
+}
+
+.in-lede {
+  margin-top: 20px;
+  max-width: 30em;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.in-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 17px 19px;
+  background: var(--orange);
+  color: var(--ink) !important;
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end);
+}
+.in-talk span {
+  display: inline-block;
+  transition: transform 120ms steps(2, end);
+}
+@media (hover: hover) {
+  .in-talk:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .in-talk:hover span { transform: translateX(4px); }
+}
+.in-talk:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.in-talk.is-on-ink {
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--paper);
+}
+@media (hover: hover) {
+  .in-talk.is-on-ink:hover { box-shadow: 7px 7px 0 var(--paper); }
+}
+.in-talk.is-on-ink:active {
+  box-shadow: 0 0 0 var(--paper);
+}
+
+.in-quote-line {
+  margin-top: 24px;
+  max-width: 36em;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--stone);
+}
+
+.in-board {
+  position: relative;
+}
+
+/* The three drawings of the wall: only the one for this screen's width shows. */
+.in-tiles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  max-width: none;
+  height: auto;
+}
+.in-tiles.is-narrow {
+  display: block;
+}
+
+/* The grid the screens are set on: its columns and rows are the wall's tiles. */
+.in-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--tile));
+  grid-template-rows: repeat(var(--rows), var(--tile));
+}
+
+.in-grid-label {
+  grid-column: 2 / span 12;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.in-grid-label::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--orange);
+  animation: in-blink 1.3s steps(1, end) infinite;
+}
+
+/* An app screen set into the wall, with its name on a plain plaque under it. */
+.in-inlay {
+  --column: var(--narrow-column);
+  --row: var(--narrow-row);
+  grid-column: var(--column) / span var(--screen-columns);
+  grid-row-start: var(--row);
+  /* The screen's rows, then two for the plaque. */
+  grid-row-end: span calc(var(--screen-rows) + 2);
+  display: flex;
+  flex-direction: column;
+}
+
+.in-screen {
+  position: relative;
+  display: block;
+  flex: none;
+  height: calc(var(--tile) * var(--screen-rows));
+  overflow: hidden;
+  background: #c3c4c5;
+}
+.in-screen img {
+  object-fit: cover;
+  object-position: top;
+}
+/* The ink frame is drawn over the picture, so the screen covers its tiles exactly. */
+.in-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--ink);
+  pointer-events: none;
+}
+
+.in-plate {
+  flex: none;
+  height: calc(var(--tile) * 2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 8px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-top: 0;
+  transition: background-color 80ms steps(1), color 80ms steps(1);
+}
+.in-plate-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.in-plate-kind {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--body);
+}
+@media (hover: hover) {
+  .in-inlay:hover .in-plate { background: var(--ink); }
+  .in-inlay:hover .in-plate-name { color: var(--paper); }
+  .in-inlay:hover .in-plate-kind { color: var(--mist); }
+}
+
+/* The wall's signature. Stacked on a phone, beside the third screen. */
+.in-signature {
+  display: none;
+  align-self: start;
+}
+.in-signature.is-two-lines {
+  display: block;
+  grid-column: 9 / span 5;
+  grid-row: 24 / span 3;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes in-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.25; }
+}
+
+/* ───────── The index ───────── */
+
+.in-index {
+  padding: 72px var(--edge) 80px;
+  background: var(--paper);
+}
+
+.in-h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 9vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.in-index-sub {
+  margin-top: 14px;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--body);
+}
+
+.in-rows {
+  margin-top: 40px;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.in-row {
+  display: grid;
+  gap: 22px;
+  padding: 30px 0 34px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.in-row-number {
+  justify-self: start;
+  padding: 4px 7px;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.in-row-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 7vw, 2.3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.in-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  list-style: none;
+}
+.in-chip {
+  padding: 5px 8px;
+  background: var(--page);
+  border: 1.5px solid var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.in-chip.is-live::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  background: var(--orange);
+  animation: in-blink 1.3s steps(1, end) infinite;
+}
+
+.in-row-line {
+  margin-top: 16px;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--body);
+}
+
+.in-partner {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--stone);
+}
+.in-partner a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.in-link {
+  display: inline-flex;
+  gap: 8px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--orange);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+.in-link span {
+  display: inline-block;
+  transition: transform 120ms steps(2, end);
+}
+@media (hover: hover) {
+  .in-link:hover span { transform: translateX(4px); }
+}
+.in-row-words .in-link {
+  margin-top: 20px;
+}
+
+.in-row-phones {
+  display: flex;
+  gap: 10px;
+}
+.in-row-phone {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 150px;
+  border: 2px solid var(--ink);
+  background: #c3c4c5;
+}
+.in-row-phone img,
+.in-row-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.in-row-window {
+  max-width: 500px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 6px 6px 0 var(--blue);
+}
+.in-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8e929a;
+}
+.in-window-bar i {
+  width: 7px;
+  height: 7px;
+  background: #8e929a;
+}
+.in-window-bar i:nth-child(1) { background: var(--orange); }
+.in-window-bar i:nth-child(2) { background: var(--blue); }
+.in-window-bar span { margin-left: auto; }
+
+.in-index-more {
+  margin-top: 34px;
+}
+
+/* ───────── The close ───────── */
+
+.in-close {
+  display: grid;
+  gap: 56px;
+  padding: 76px var(--edge) 72px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.in-close-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 10.4vw, 4.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.in-close-line {
+  margin-top: 20px;
+  max-width: 30em;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--mist);
+}
+
+.in-how-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+/* The three steps, each beside one tile of the mark. */
+.in-steps {
+  margin-top: 18px;
+  list-style: none;
+  border-top: 1px solid #262a36;
+}
+.in-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 0 18px 30px;
+  border-bottom: 1px solid #262a36;
+}
+.in-steps li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 23px;
+  width: 11px;
+  height: 11px;
+  background: var(--orange);
+}
+.in-steps li:nth-child(2)::before { background: var(--paper); }
+.in-steps li:nth-child(3)::before { background: var(--blue); }
+.in-steps strong {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.in-steps span {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--mist);
+}
+
+.in-maker {
+  margin-top: 22px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--mist);
+}
+.in-maker a {
+  color: var(--paper);
+  border-bottom: 2px solid var(--orange);
+}
+
+/* ───────── Footer ───────── */
+
+.in-foot {
+  padding: 0 var(--edge) 28px;
+  background: var(--ink);
+  color: var(--mist);
+}
+
+/* The name in tiles, almost the colour of the ground: there if you look. */
+.in-foot-name {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.in-foot-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 30px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+.in-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.in-foot a {
+  color: var(--paper);
+  border-bottom: 1px solid #3a3f4d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in *,
+  .in *::before,
+  .in *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ───────── Tablets: the wall has 22 columns, the screens stand in a row ───────── */
+
+@media (min-width: 640px) {
+  .in {
+    --edge: 32px;
+  }
+
+  .in-wide-only { display: inline; }
+  .in-narrow-only { display: none; }
+
+  .in-copy,
+  .in-board {
+    --columns: 22;
+    --rows: 20;
+  }
+
+  .in-tiles.is-narrow { display: none; }
+  .in-tiles.is-middle { display: block; }
+
+  .in-copy { padding: 52px var(--edge) 52px; }
+  .in-h1 { font-size: clamp(4rem, 11vw, 6rem); }
+  .in-lede { font-size: 20px; }
+
+  .in-grid-label { grid-column: 2 / span 12; grid-row: 1 / span 2; }
+  .in-inlay {
+    --column: var(--middle-column);
+    --row: var(--middle-row);
+  }
+  .in-plate-name { font-size: 14px; }
+  .in-plate-kind { font-size: 11px; }
+
+  .in-signature.is-two-lines { display: none; }
+  .in-signature.is-one-line {
+    display: block;
+    grid-column: 2 / span 12;
+    grid-row: 19;
+    align-self: center;
+    width: 100%;
+    height: auto;
+  }
+
+  .in-row-phones { gap: 14px; }
+  .in-foot-row { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+}
+
+/* ───────── Desktop: one wall of 40 columns, words and screens both on it ───────── */
+
+@media (min-width: 1100px) {
+  .in {
+    --edge: 40px;
+    --header: 66px;
+  }
+
+  .in-header { gap: 22px; }
+  .in-mark { transform: scale(1.3); }
+  .in-brand-name { font-size: 14px; }
+  .in-nav { display: flex; }
+  .in-header-talk { padding: 13px 18px; font-size: 12.5px; box-shadow: 4px 4px 0 var(--orange); }
+
+  .in-copy,
+  .in-board {
+    --columns: 40;
+    --rows: 23;
+    --screen-columns: 6;
+    --screen-rows: 13;
+  }
+
+  .in-tiles.is-middle { display: none; }
+  .in-tiles.is-wide { display: block; }
+
+  /* The words go straight onto the wall, and every size is counted in tiles:
+     a line of the headline is three tiles tall, a line of the sentence is one. */
+  .in-copy {
+    position: absolute;
+    left: calc(var(--tile) * 2);
+    top: calc(var(--tile) * 4);
+    width: calc(var(--tile) * 15);
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .in-h1 {
+    font-size: calc(var(--tile) * 2.5);
+    line-height: calc(var(--tile) * 3);
+  }
+  .in-lede {
+    margin-top: var(--tile);
+    max-width: none;
+    font-size: calc(var(--tile) * 0.58);
+    line-height: var(--tile);
+  }
+  .in-copy .in-talk {
+    margin-top: var(--tile);
+    height: calc(var(--tile) * 2);
+    padding: 0 calc(var(--tile) * 0.75);
+    font-size: calc(var(--tile) * 0.42);
+    box-shadow: calc(var(--tile) * 0.17) calc(var(--tile) * 0.17) 0 var(--ink);
+  }
+  .in-quote-line {
+    margin-top: var(--tile);
+    width: calc(var(--tile) * 16);
+    max-width: none;
+    font-size: calc(var(--tile) * 0.36);
+    line-height: var(--tile);
+    color: var(--body);
+  }
+
+  .in-grid-label {
+    grid-column: 19 / span 7;
+    grid-row: 5;
+    font-size: calc(var(--tile) * 0.34);
+  }
+  .in-inlay {
+    --column: var(--wide-column);
+    --row: var(--wide-row);
+  }
+  .in-plate { padding: 0 calc(var(--tile) * 0.36); gap: calc(var(--tile) * 0.1); }
+  .in-plate-name { font-size: calc(var(--tile) * 0.44); }
+  .in-plate-kind { font-size: calc(var(--tile) * 0.31); }
+
+  .in-signature.is-one-line {
+    grid-column: 3 / span 14;
+    grid-row: 21 / span 2;
+  }
+
+  .in-index { padding: 120px var(--edge) 120px; }
+  .in-index-head,
+  .in-rows,
+  .in-index-more {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .in-rows { margin-top: 64px; }
+  .in-row {
+    grid-template-columns: 64px minmax(0, 1fr) minmax(0, 500px);
+    align-items: center;
+    gap: 40px;
+    padding: 44px 0 48px;
+    transition: background-color 80ms steps(1);
+  }
+  .in-row-number { align-self: start; margin-top: 8px; }
+  .in-row-phones { justify-content: flex-end; gap: 18px; }
+  .in-index-more { margin-top: 44px; }
+
+  .in-close {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 96px;
+    padding: 130px max(var(--edge), calc((100vw - 1280px) / 2)) 110px;
+  }
+  .in-foot { padding: 0 max(var(--edge), calc((100vw - 1280px) / 2)) 34px; }
+}
