@@ -104,12 +104,12 @@ export class Body {
     out.x *= this.invI.x; out.y *= this.invI.y; out.z *= this.invI.z;
     return out.applyQuaternion(this.quat);
   }
-  /** Impulse (N·s) at a world point. */
-  impulse(j, p) {
+  /** Impulse (N·s) at a world point. resting = ordinary ground support, which must not keep a body awake. */
+  impulse(j, p, resting = false) {
     this.vel.addScaledVector(j, this.invMass);
     t3.subVectors(p, this.pos).cross(j);
     this.ang.add(this.invInertia(t3, t4));
-    this.asleep = false; this.still = 0;
+    if (!resting) { this.asleep = false; this.still = 0; }
   }
   velocityAt(p, out) { return out.subVectors(p, this.pos).cross(t4.copy(this.ang).negate()).add(this.vel); }
   effMass(p, n) { // inverse effective mass along n at p
@@ -179,7 +179,7 @@ export function createPhysics(ctx) {
       TT.copy(VV).addScaledVector(NN, -vn);
       const vt = TT.length();
       if (vt > 0.02) { TT.divideScalar(vt); JJ.addScaledVector(TT, -Math.min(b.friction * jn, vt / m / 2)); }
-      b.impulse(JJ, PT);
+      b.impulse(JJ, PT, jn * b.invMass < 0.5);
       if (jn * b.invMass > 1.6) emitImpact(b, jn, 'ground', terrain.surface(PT.x, PT.z).type, null);
       else if (corners && vt > 3) events.emit('scrape', { body: b, player: true, point: PT.clone(), speed: vt });
     }
@@ -368,6 +368,7 @@ export function createPlayer(ctx) {
       p.teleport(a.x, a.z, a.rot + (flip ? Math.PI : 0));
     },
     teleport(x, z, rot, y = terrain.height(x, z)) {
+      if (!Number.isFinite(x + z + rot + y)) { console.error('teleport: bad position'); return; }
       body.pos.set(x, y + SPEC.com + 0.04, z); body.quat.setFromAxisAngle(t1.set(0, 1, 0), rot); body.vel.set(0, 0, 0); body.ang.set(0, 0, 0);
       p.flipped = 0; p.submerged = 0; p.air = 0; body.updateShape(); p._after(0); events.emit('teleport', { x, z });
     },

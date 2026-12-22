@@ -34,7 +34,7 @@ export async function create(ctx) {
   let alive = 0, posed = null;
 
   // ------------------------------------------------------------------ small helpers
-  const ground = (x, z) => terrain.height(x, z) + (ctx.city?.groundY?.(x, z) ?? 0);
+  const ground = (x, z) => terrain.height(x, z); // includes pavements and bridge walkways
   function show(p) { // which of the things they carry are out right now
     let m = p.mask; for (const k in ONLY) if (m & (1 << OPT[k]) && (!ONLY[k].test(p.an) || (p.dropped && k !== 'STOOL'))) m &= ~(1 << OPT[k]);
     crowd.setMask(p.slot, m);

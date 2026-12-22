@@ -239,7 +239,7 @@ export async function create(ctx) {
       if (d2 > far * far || (d2 > (FAR * 0.55) ** 2 && v.age > 4 && !visible(v.x, v.z) && (P.speed > 12 ? (v.x - P.x) * P.vx + (v.z - P.z) * P.vz < 0 : v.stuck > 14)) || (v.loose && v.loose_t > 16 && d2 > 55 * 55 && !visible(v.x, v.z)) || (v.loose && v.y < -20)) kill(v);
     }
     for (let i = 0; i < jumpers.length; i++) moveJumper(jumpers[i], dt);
-    if (dt > 0 && (timer -= dt) < 0) { timer = P.speed > 25 ? 0.07 : 0.2; const n = Math.round(want * (1 - atm.night * 0.4)); if (vehicles.length - wrecks.length * 0.5 < n) spawn(false); }
+    if (dt > 0 && (timer -= dt) < 0) { timer = P.speed > 25 ? 0.07 : 0.2; const n = Math.round(want * (1 - atm.night * 0.4) * (ctx.game?.state === 'race' ? 0.4 : 1)); if (vehicles.length - wrecks.length * 0.5 < n) spawn(false); }
     fleet.end();
   };
   readPlayer();

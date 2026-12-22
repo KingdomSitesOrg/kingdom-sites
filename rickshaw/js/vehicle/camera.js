@@ -49,9 +49,9 @@ export function createCameraRig(ctx) {
         const baseYaw = rig.mode === 'seat' ? 0.10 : 0, basePitch = rig.mode === 'bumper' ? 0 : -0.07;
         e.set(-(basePitch - lookY * 0.8) + n(1.3) * sh * 0.006, Math.PI + baseYaw - lookX * 1.9 + back + p.steer * 0.28 * (1 - k * 0.5) + n(1.1) * sh * 0.005, -sway * 0.035 + n(0.8) * sh * 0.006, 'YXZ');
         // Camera looks down its own -Z; vehicle forward is +Z, hence the half turn.
-        q.setFromEuler(new THREE.Euler(basePitch - lookY * 0.8 + n(1.3) * sh * 0.006, e.y, e.z, 'YXZ'));
+        e.x = basePitch - lookY * 0.8 + n(1.3) * sh * 0.006; q.setFromEuler(e);
         camera.quaternion.copy(p.quat).multiply(q); camera.position.copy(pos);
-        targetFov = (rig.mode === 'seat' ? 66 : 70) + k * 14 + (p.boosting ? 5 : 0); post.params.mbStart = rig.mode === 'bumper' ? 1.2 : 2.4;
+        targetFov = (rig.mode === 'seat' ? 54 : 70) + k * 14 + (p.boosting ? 5 : 0); post.params.mbStart = rig.mode === 'bumper' ? 1.2 : 2.4;
       } else {
         const far = rig.mode === 'far', head = Math.atan2(p.vel.x, p.vel.z), face = p.heading;
         // Follow the direction of travel more than the nose, so slides look like slides.
@@ -60,7 +60,8 @@ export function createCameraRig(ctx) {
         want += lookX * 2.6 + (input.lookBack ? Math.PI : 0);
         if (snap) { yaw = want; lift = 0; }
         yaw += wrap(want - yaw) * (1 - Math.exp(-(input.lookBack ? 30 : 5.4 + k * 3) * dt));
-        const D = (far ? 6.6 : 4.3) + k * 1.5 + (p.boosting ? 0.5 : 0), Hh = (far ? 2.5 : 1.62) + lookY * 1.6;
+        const tall = clamp01((1.15 - camera.aspect) / 0.6); // upright phones see less to the sides: stand further back
+        const D = (far ? 6.6 : 4.4) * (1 + tall * 0.34) + k * 1.5 + (p.boosting ? 0.5 : 0), Hh = (far ? 2.5 : 1.66) * (1 + tall * 0.22) + lookY * 1.6;
         dist = snap ? D : damp(dist, D, 4, dt);
         pos.set(p.pos.x - Math.sin(yaw) * dist, 0, p.pos.z - Math.cos(yaw) * dist);
         const baseY = snap ? p.pos.y : damp(camera.position.y - Hh - lift, p.pos.y, 12, dt);

@@ -218,6 +218,8 @@ export async function createTerrain(ctx, progress) {
         if (e < 0.5) y = g;
         else y = lerp(g, r.road.bridges.length && L.bridgeAt(r.road, r.s) ? g : gridH(x, z), smooth(0.5, 1.5, e));
       } else y = gridH(x, z);
+      // The raised walkway along bridge parapets.
+      if (r && r.edge > -0.24 && r.road.bridges.length && L.bridgeAt(r.road, r.s)) y += 0.14 * smooth(-0.24, -0.1, r.edge);
       const e = L.extraHeight(x, z);
       return e > 0 ? y + e : y;
     },

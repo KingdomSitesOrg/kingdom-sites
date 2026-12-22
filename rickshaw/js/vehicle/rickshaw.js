@@ -118,7 +118,7 @@ export async function create(ctx) {
     // Body: a loose shell on a stiff frame rattles; hits loosen it further.
     const rat = (rough * 0.0011 + k * k * 0.0009) * (1 + dm.loose * 4), vib = Math.sin(t * 71) * 0.6 + Math.sin(t * 113 + 1) * 0.4, vib2 = Math.sin(t * 83 + 2) * 0.6 + Math.sin(t * 131) * 0.4;
     group.matrix.makeRotationFromEuler(eu.set(vib2 * rat * 0.9, 0, vib * rat * 0.9)); // The drawn road lies a little above the physics ground (more so where roads cross); stand on what is drawn.
-    lift = damp(lift, r?.road && r.edge < 0.3 && player.grounded ? 0.006 + r.road.priority * 0.006 : 0, 14, dt); group.matrix.setPosition(0, lift + vib * rat * 0.6, 0);
+    lift = damp(lift, r?.road && r.edge < 0.3 && player.grounded ? 0.003 + r.road.priority * 0.002 : 0, 14, dt); group.matrix.setPosition(0, lift + vib * rat * 0.6, 0);
 
     // Steering, fork, shock.
     steer = damp(steer, player.steer, 14, dt); const ang = steer * lerp(0.52, 0.16, k) + dm.bent[0] * 0.10 * (player.damage.pull || 0) + Math.sin(t * 39) * (rough * 0.006 + dm.bent[0] * 0.05 * clamp01(player.kmh / 40));

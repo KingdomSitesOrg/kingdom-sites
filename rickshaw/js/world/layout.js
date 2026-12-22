@@ -588,6 +588,8 @@ export function createLayout() {
     if (region > 0.56) crop = h < 0.42 ? 'mustard' : h < 0.6 ? 'maize' : h < 0.72 ? 'fallow' : h < 0.86 ? 'potato' : 'stubble';
     else if (region > 0.4) crop = h < 0.34 ? 'maize' : h < 0.55 ? 'wheat' : h < 0.68 ? 'mustard' : h < 0.84 ? 'stubble' : 'ploughed';
     else crop = h < 0.4 ? 'paddy' : h < 0.52 ? 'wheat' : h < 0.72 ? 'fallow' : h < 0.88 ? 'ploughed' : 'mustard';
+    const strip = L.openStrip(x, z);
+    if (strip) crop = strip < 46 ? (h < 0.8 ? 'maize' : 'potato') : h < 0.66 ? 'mustard' : 'maize';
     out.id = Math.floor(hash(col * 2 + sub, row, 31) * 1e9); out.crop = crop; out.u = u; out.v = v; out.edge = Math.min(eu, ev); out.rot = -FR; out.h = h;
     return out;
   };
@@ -614,7 +616,18 @@ export function createLayout() {
    * How wooded a place is, 0..1. Villages sit in groves (dense bamboo, mango,
    * palms), field country is open with odd single trees and distant clumps.
    */
+  // As filmed: the fields left of the embankment road stay open, maize at the foot of the bank, mustard behind.
+  const open = byId.bandh2.samples.filter((p) => p.s > 106 && p.s < 446), ob = open.reduce((b, p) => [Math.min(b[0], p.x), Math.max(b[1], p.x), Math.min(b[2], p.z), Math.max(b[3], p.z)], [1e9, -1e9, 1e9, -1e9]);
+  /** Distance into that strip from the road, or 0 outside it. */
+  L.openStrip = (x, z) => {
+    if (x < ob[0] - 175 || x > ob[1] + 175 || z < ob[2] - 175 || z > ob[3] + 175) return 0;
+    let best = 1e9, q = null;
+    for (const p of open) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < best) { best = d; q = p; } }
+    const lat = -(x - q.x) * q.tz + (z - q.z) * q.tx, ds = Math.abs((x - q.x) * q.tx + (z - q.z) * q.tz);
+    return lat < -8 && lat > -170 && ds < 9 ? -lat : 0;
+  };
   L.treeDensity = (x, z) => {
+    if (L.openStrip(x, z)) return 0.02;
     let d = 0;
     for (const p of PADS) {
       const q = Math.hypot((x - p.x) / p.rx, (z - p.z) / p.rz);

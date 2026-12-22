@@ -10,9 +10,13 @@ import { GROUND_GLSL } from './terrain.js';
 
 const TYPE = { highway: 0, bandh: 1, rural: 1, dirt: 2, bazar: 3, city: 4, cityst: 5 };
 
+/** How far the drawn surface floats above the bed the wheels roll on. */
+export const roadLift = (road) => 0.004 + road.priority * 0.002;
+
 export function createRoads(ctx) {
   const { layout: L, terrain, q } = ctx;
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true });
+  // Painted in order of priority without writing depth, so crossing ribbons never flicker against each other.
+  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true, depthWrite: false });
   mat.name = 'road';
   mat.onBeforeCompile = (s) => {
     ctx.atm.patch(s);
@@ -38,7 +42,7 @@ export function createRoads(ctx) {
           G.c*=tone*warm*(.80+.42*n3);
           // wheel-polished tracks and older patches
           float tr=0.; float lane=ty==1||ty==3||ty==5?hw*.5:hw*.5; tr=exp(-pow((abs(al-lane)-.72)/.32,2.)); G.c*=1.+tr*.07; G.r-=tr*.06;
-          vec2 pc=floor(vec2(along/7.,(lat+20.)/2.3)); float ph=gHash(pc+vRoad.z*7.), pe=step(.90,ph); vec2 pf=fract(vec2(along/7.,(lat+20.)/2.3)); float pb=pe*smoothstep(.03,.08,min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y)*.5)+(n2-.5)*.05); G.c*=1.-pb*.24;
+          vec2 pc=floor(vec2(along/7.,(lat+20.)/2.3)); float ph=gHash(pc+floor(vRoad.z*10.+.5)), pe=step(.90,ph); vec2 pf=fract(vec2(along/7.,(lat+20.)/2.3)); float pb=pe*smoothstep(.03,.08,min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y)*.5)+(n2-.5)*.05); G.c*=1.-pb*.24;
           if(ty==0||ty==4){ float ln=smoothstep(.075,.055,al)*step(fract(along/9.),.42); float ed=smoothstep(.07,.05,abs(al-hw+.32)); float wear=smoothstep(.30,.62,n2*.6+n1*.4); G.c=mix(G.c,vec3(.66,.65,.60),(ln+ed*.75)*wear*.8); }
           // sand and dust drifting in from the edge
           float creep=ty==1?.8:ty==3?1.3:ty==0?.5:.3; float n4=gFbm(vec2(along*.22,lat*1.1)+20.); float sd=smoothstep(-creep*1.7,.35,e+(n4-.5)*2.6*creep+(n2-.5)*1.1); sd=sd*sd*(.55+.45*smoothstep(.35,.6,n2))+smoothstep(.0,.5,e+.1+(n2-.5)*.3)*(1.-sd*sd);sd=clamp(sd,0.,1.);
@@ -63,7 +67,7 @@ export function createRoads(ctx) {
       let base = 0;
       const list = L.roads.filter((r) => r.samples.some((p) => p.x >= c.x0 - 4 && p.x < c.x1 + 4 && p.z >= c.z0 - 4 && p.z < c.z1 + 4)).sort((a, b) => a.priority - b.priority);
       for (const r of list) {
-        const out = r.hw + r.sh + 1, S = r.samples, lats = [-out, -r.hw - r.sh * 0.4, -r.hw, -r.hw * 0.5, 0, r.hw * 0.5, r.hw, r.hw + r.sh * 0.4, out], w = lats.length, lift = 0.01 + r.priority * 0.006;
+        const out = r.hw + r.sh + 1, S = r.samples, lats = [-out, -r.hw - r.sh * 0.4, -r.hw, -r.hw * 0.5, 0, r.hw * 0.5, r.hw, r.hw + r.sh * 0.4, out], w = lats.length, lift = roadLift(r);
         const inside = (p) => p.x >= c.x0 && p.x < c.x1 && p.z >= c.z0 && p.z < c.z1;
         for (let i = 0; i < S.length - 1; i++) {
           const a = S[i], b = S[i + 1];
@@ -136,7 +140,7 @@ export function createRoads(ctx) {
       if (!idx.length) return;
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 3)); g.setIndex(idx); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, water); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -40;
+      const m = new THREE.Mesh(g, water); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -60; // before the roads, which cross it on bridges
       c.group.add(m);
     },
   });

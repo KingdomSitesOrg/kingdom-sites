@@ -1,7 +1,7 @@
 // Boot and main loop. Every system hangs off one `ctx` object.
 
 import * as THREE from 'three';
-import { Events, makeRng, clamp, damp } from './core/util.js';
+import { Events, makeRng, clamp, damp, smooth } from './core/util.js';
 import { PRESETS, detectPreset } from './core/quality.js';
 import { createInput } from './core/input.js';
 import { createAtmosphere } from './render/atmosphere.js';
@@ -9,7 +9,7 @@ import { TexBaker } from './render/texbaker.js';
 import { createMaterials } from './render/materials.js';
 import { createPost } from './render/post.js';
 import { createLights } from './render/lights.js';
-import { createLayout } from './world/layout.js';
+import { createLayout, RAIL_X } from './world/layout.js';
 import { createChunks } from './world/chunks.js';
 import { createTerrain } from './world/terrain.js';
 import { createRoads } from './world/roads.js';
@@ -112,6 +112,18 @@ async function boot() {
       ctx[name] = sys;
       ctx.systems.push(sys);
     } catch (err) { console.error(`[module ${name}]`, err); }
+  }
+
+  // What the town and the railway add to the ground: raised pavements, medians, the timber deck at crossings.
+  const extra = ctx.city?.groundY, rails = ctx.traffic?.crossings;
+  if (extra || rails) {
+    const bare = ctx.terrain.height;
+    ctx.terrain.height = (x, z) => {
+      let y = bare(x, z);
+      if (extra) y += extra(x, z);
+      if (rails && Math.abs(x - RAIL_X) < 2.4 && ctx.layout.roadAt(x, z)?.edge < 0) y += 0.05 * smooth(2.4, 1.7, Math.abs(x - RAIL_X));
+      return y;
+    };
   }
 
   const at = params.get('at');
