@@ -27,7 +27,11 @@ export const PRESETS = {
 export function detectPreset() {
   const touch = matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
   const small = Math.min(screen.width, screen.height) < 900;
-  if (touch && small) return (navigator.hardwareConcurrency || 4) >= 6 ? 'medium' : 'low';
+  if (touch && small) {
+    // iPhones report few cores but have strong graphics chips: tell them apart by the screen instead.
+    const apple = /iPhone|iPad/.test(navigator.userAgent);
+    return apple ? (devicePixelRatio >= 3 ? 'medium' : 'low') : (navigator.hardwareConcurrency || 4) >= 8 ? 'medium' : 'low';
+  }
   let gpu = '';
   try {
     const gl = document.createElement('canvas').getContext('webgl2');

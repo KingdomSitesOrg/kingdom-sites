@@ -7,14 +7,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0b5a3c">
 <link rel="stylesheet" href="css/ui.css">
+<script>document.head.append(Object.assign(document.createElement("link"),{id:"fonts",rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap"}))</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#d9dcdc;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-#loading{position:fixed;inset:0;display:grid;align-content:end;gap:14px;padding:clamp(20px,5vw,56px);color:#fff;font:500 17px/1.4 "Hind Siliguri",system-ui,sans-serif;background:linear-gradient(#cfd6db 0,#dfe0db 46%,#8f9a5a 46.2%,#5d6b34 62%,#0b5a3c 62.2%,#06412b 100%);transition:opacity .7s;z-index:50}
-#loading h1{margin:0;font:800 clamp(40px,8vw,92px)/.95 "Baloo Da 2","Hind Siliguri",system-ui,sans-serif;letter-spacing:-.01em}
-#loading p{margin:0;min-height:1.4em}
-#load-track{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;max-width:520px}
-#load-bar{height:100%;background:#d8261c;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s}
+#loading{position:fixed;inset:0;color:#0c3325;background:#d9dcdc;font:500 17px/1.4 "Hind Siliguri",system-ui,sans-serif;transition:opacity .7s;z-index:50;overflow:hidden;--p:0;--road:80vh;--u:1}
+#load-art{position:absolute;inset:0;width:100%;height:100%}
+#loading h1{position:absolute;left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));top:max(clamp(18px,6vh,56px),env(safe-area-inset-top));margin:0;font:800 clamp(38px,min(9vw,15vh),104px)/.92 "Baloo Da 2","Hind Siliguri",system-ui,sans-serif;letter-spacing:-.015em}
+#loading h1 span{display:block;font-size:.52em;line-height:1.25;color:#b3221a;letter-spacing:0}
+#load-foot{position:absolute;left:max(clamp(20px,5vw,56px),env(safe-area-inset-left));right:clamp(20px,5vw,56px);bottom:max(clamp(16px,5vh,44px),env(safe-area-inset-bottom));color:#f4ecd6}
+#loading p{margin:0 0 10px;min-height:1.4em}
+#load-track{height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}
+#load-bar{height:100%;background:#f0ab21;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s}
+#load-rick{position:absolute;left:0;top:var(--road);width:calc(170px*var(--u));overflow:visible;transform:translate(calc(-20% + var(--p)*(100vw - 60%)),-100%);transition:transform .6s cubic-bezier(.3,.6,.4,1)}
+@media (prefers-reduced-motion:no-preference){#load-rick g{animation:jolt .34s infinite alternate ease-in-out}@keyframes jolt{to{transform:translateY(1.6px) rotate(.35deg)}}}
 body.ready #loading{opacity:0;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -22,7 +28,20 @@ body.ready #loading{opacity:0;pointer-events:none}
 <body>
 <canvas id="view" tabindex="0" aria-label="Game view"></canvas>
 <div id="ui"></div>
-<div id="loading" role="status"><h1>Sonapur Rickshaw</h1><p id="load-text">Loading</p><div id="load-track"><div id="load-bar"></div></div></div>
+<div id="loading">
+<canvas id="load-art" aria-hidden="true"></canvas>
+<svg id="load-rick" viewBox="0 0 170 116" aria-hidden="true"><g>
+<path d="M14 88V52q0-5 5-5h30l5 18h38l6-20h28q14 0 21 14l6 16q2 5 2 13z" fill="#0f6a45"/><path d="M14 74h140v5H14z" fill="#0a4b31"/><path d="M20 52h26l3 14H20z" fill="#b3221a"/><path d="M99 49h24q10 0 16 9l4 9H93z" fill="#0c5638"/>
+<path d="M8 25q0-9 10-10h92q18 0 26 12l4 7H8z" fill="#0c5638"/><path d="M8 30h131l3 6H8z" fill="#f0ab21"/>
+<path d="M18 36v14M56 36l-4 28M137 36l-12 14" stroke="#e8e6dc" stroke-width="3" fill="none"/><path d="M124 50l18-3" stroke="#23262a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="97" cy="40" r="7" fill="#5a3a26"/><path d="M90 39q0-8 7-8t7 7l-3-2q-6 2-8 0z" fill="#1c1512"/><path d="M87 72q-2-22 9-24 10 0 11 12l1 12z" fill="#e6dcc4"/><path d="M101 53l22 0" stroke="#5a3a26" stroke-width="4.5" stroke-linecap="round"/><path d="M89 70h24l5 10h-10z" fill="#3b4f79"/>
+<path d="M139 72l6 22" stroke="#c4261c" stroke-width="5"/><path d="M130 86q14-14 29 0" stroke="#d9d9d4" stroke-width="4" fill="none"/>
+<circle cx="36" cy="97" r="17" fill="#1d1e20"/><circle cx="36" cy="97" r="9" fill="#b9bbb8"/><circle cx="36" cy="97" r="3" fill="#33363a"/><circle cx="145" cy="97" r="17" fill="#1d1e20"/><circle cx="145" cy="97" r="9" fill="#b9bbb8"/><circle cx="145" cy="97" r="3" fill="#33363a"/>
+<circle cx="152" cy="62" r="4.5" fill="#fff3cf"/></g></svg>
+<h1>Sonapur Rickshaw<span lang="bn">সোনাপুর রিকশা</span></h1>
+<div id="load-foot" role="status"><p id="load-text">Loading</p><div id="load-track"><div id="load-bar"></div></div></div>
+</div>
+<script src="js/loading.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

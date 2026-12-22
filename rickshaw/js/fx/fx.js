@@ -407,10 +407,10 @@ export function create(ctx) {
   const LEAF = ['#8a8a3a', '#a08a3c', '#6f7a30', '#96703a'].map(srgb);
   function fall(x, y, z) { const s = 0.05 + R() * 0.06; piece('plate', x, y, z, (R() - 0.5) * 0.8, -0.2, (R() - 0.5) * 0.8, s * 0.55, s * 0.4, s * 1.3, LEAF[(R() * 4) | 0], 0.8, 0, 0.8 + R() * 0.5, 9); }
 
-  let acc = 0, dist = 0, leafT = 0, rippleT = 0, vi = 0, smokeT = 0;
+  let dist = 0, leafT = 0, rippleT = 0, vi = 0;
   fx.update = (dt) => {
     if (dt <= 0) return;
-    scrapeT -= dt; softT -= dt; leafT -= dt; rippleT -= dt; smokeT -= dt;
+    scrapeT -= dt; softT -= dt; leafT -= dt; rippleT -= dt;
     const t = now(), sp = Math.abs(player.speed), v = player.vel, inside = ctx.rig.inside;
 
     // --- wheels: dust by distance travelled, tyre smoke by slip
@@ -447,7 +447,6 @@ export function create(ctx) {
       const sf = terrain.surface(c.pos.x, c.pos.z), g = GROUND[sf.type] || GROUND.dirt, back = (c.len || 3) * 0.5 / s;
       if (R() < sf.dust + 0.06) put(c.pos.x - c.vel.x * back + (R() - 0.5), terrain.height(c.pos.x, c.pos.z) + 0.15, c.pos.z - c.vel.z * back + (R() - 0.5), c.vel.x * 0.15, 0.4 + R() * 0.8, c.vel.z * 0.15, 1.6 + R() * 1.8, 0.25, 1.1 + (c.len || 3) * 0.16, 0, g[0], g[1], g[2], 0.22 + 0.2 * sf.dust, 1.4, 0.1, terrain.height(c.pos.x, c.pos.z), 0);
     }
-    acc += dt;
 
     // --- uniforms and uploads
     const on = !!ctx.rickshaw?.lightsOn;

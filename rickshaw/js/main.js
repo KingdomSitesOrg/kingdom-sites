@@ -40,12 +40,16 @@ const store = {
 };
 
 const bar = document.getElementById('load-bar'), label = document.getElementById('load-text');
-const progress = (p, text) => { if (bar) bar.style.transform = `scaleX(${clamp(p, 0, 1)})`; if (text && label) label.textContent = text; };
+const progress = (p, text) => { if (bar) { bar.style.transform = `scaleX(${clamp(p, 0, 1)})`; bar.closest('#loading')?.style.setProperty('--p', clamp(p, 0, 1).toFixed(3)); } if (text && label) label.textContent = text; };
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 
 async function boot() {
   const canvas = document.getElementById('view');
-  const presetName = PRESETS[params.get('q')] ? params.get('q') : PRESETS[store.get('quality')] ? store.get('quality') : detectPreset();
+  let presetName = PRESETS[params.get('q')] ? params.get('q') : PRESETS[store.get('quality')] ? store.get('quality') : detectPreset();
+  // If the last visit never got past loading (a phone that ran out of memory reloads the page), step down once.
+  const steps = ['low', 'medium', 'high', 'ultra'], died = store.get('booting', null);
+  if (died && !params.has('q') && !params.has('headless')) { presetName = steps[Math.max(0, steps.indexOf(died) - 1)]; store.set('quality', presetName); }
+  if (!params.has('headless')) store.set('booting', presetName);
   const q = { ...PRESETS[presetName] };
   for (const k in q) if (params.has(k)) q[k] = typeof q[k] === 'boolean' ? params.get(k) !== '0' : typeof q[k] === 'number' ? Number(params.get(k)) : params.get(k);
 
@@ -165,6 +169,7 @@ async function boot() {
   ctx.ready = true;
   ctx.events.emit('ready', {});
   if (ctx.headless) return;
+  setTimeout(() => store.set('booting', null), 6000); // survived the first seconds
 
   // Keep the frame rate up by trading resolution within the preset's range.
   let last = performance.now(), avg = 16, since = 0;

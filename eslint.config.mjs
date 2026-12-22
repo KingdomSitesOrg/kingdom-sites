@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     // Pocket Thought (T-487): model-viewer and the Draco decoder, as their authors ship them.
     "public/pocket-thought/vendor/**",
     "public/pocket-thought/draco/**",
+    // The rickshaw game: three.js, as its authors ship it.
+    "rickshaw/vendor/**",
   ]),
 ]);
 
