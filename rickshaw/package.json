@@ -1,0 +1,7 @@
+{
+  "name": "sonapur-rickshaw",
+  "private": true,
+  "type": "module",
+  "description": "3D rickshaw racing game. Static files, no build step.",
+  "scripts": { "start": "node dev/serve.mjs", "shot": "node dev/shot.mjs" }
+}

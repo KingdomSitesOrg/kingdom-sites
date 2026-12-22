@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sonapur Rickshaw</title>
+<meta name="claude:search" content="A 3D open-world driving game. You drive a green electric rickshaw as fast as a race car through a hazy winter Bangladesh countryside, a crowded bazar and a small city, with fares, races, crashes and damage. Chase camera and driver HUD view.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b5a3c">
+<link rel="stylesheet" href="css/ui.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#d9dcdc;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#loading{position:fixed;inset:0;display:grid;align-content:end;gap:14px;padding:clamp(20px,5vw,56px);color:#fff;font:500 17px/1.4 "Hind Siliguri",system-ui,sans-serif;background:linear-gradient(#cfd6db 0,#dfe0db 46%,#8f9a5a 46.2%,#5d6b34 62%,#0b5a3c 62.2%,#06412b 100%);transition:opacity .7s;z-index:50}
+#loading h1{margin:0;font:800 clamp(40px,8vw,92px)/.95 "Baloo Da 2","Hind Siliguri",system-ui,sans-serif;letter-spacing:-.01em}
+#loading p{margin:0;min-height:1.4em}
+#load-track{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;max-width:520px}
+#load-bar{height:100%;background:#d8261c;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s}
+body.ready #loading{opacity:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<div id="loading" role="status"><h1>Sonapur Rickshaw</h1><p id="load-text">Loading</p><div id="load-track"><div id="load-bar"></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
