@@ -315,7 +315,16 @@ export function createPhysics(ctx) {
       phys.player?._after(dt);
     },
   };
-  void L; void damp;
+  // The backs and sides of the stunt ramps are solid: without this, driving into
+  // the tall end would climb it as if it were a step.
+  for (const r of L.ramps) {
+    const n = Math.ceil(r.l / 1.4), sn = Math.sin(r.rot), cs = Math.cos(r.rot), step = r.l / n;
+    for (let i = 0; i < n; i++) {
+      const lz = -r.l / 2 + step * (i + 0.5), x = r.x + sn * lz, z = r.z + cs * lz, top = terrain.height(x - sn * step * 0.45, z - cs * step * 0.45) - 0.55;
+      if ((r.h * i) / n > 0.7) phys.addStatic({ x, z, hx: r.w / 2 - 0.05, hz: step / 2, rot: r.rot, y0: top - r.h - 2, y1: top, mat: 'wood' });
+    }
+  }
+  void damp;
   return phys;
 }
 

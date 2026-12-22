@@ -27,7 +27,7 @@ export function createRoads(ctx) {
         float alpha;
         Gnd dirt=gnd(0.,wp,3.1,dx,dy);
         if(ty==2){
-          G=dirt; G.c*=mix(vec3(.97,.90,.78),vec3(1.05,1.02,.97),big);
+          G=dirt; G.c*=mix(vec3(.95,.91,.84),vec3(1.06,1.05,1.03),big);
           float rut=exp(-pow((al-.95)/.34,2.))+.6*exp(-pow((al-2.1)/.3,2.)); float ln=gFbm(vec2(along*.12,lat*4.)); G.c*=1.-rut*.17*(.5+ln); G.h-=rut*.1; G.n.x+=(ln-.5)*.5*rut;
           G=gmix(G,gnd(5.,wp,2.6,dx,dy),clamp((n1-.52)*3.+.25*rut,0.,.85));
           G.c=mix(G.c,G.c*vec3(.56,.46,.36),smoothstep(.62,.78,n2*.5+big*.5)*.5);
